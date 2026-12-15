@@ -34,14 +34,17 @@ M4.update(use_gpu=False)
 
 def run_task(task):
     slug, order, run, overrides = task
-    from sklearn.metrics import adjusted_mutual_info_score
     from common.data import load_dataset
+    X, y, meta = load_dataset(slug)
+    seed = int(np.random.SeedSequence([BASE["seed"], meta["table1_order"], run]).generate_state(1)[0])
+    rec = {"dataset": slug, "run": run+1, "seed": seed, "k": meta["paper_k"], "n": int(len(X))}
+    return evaluate_arms(X, y, meta["paper_k"], seed, overrides, rec)
+
+
+def evaluate_arms(X, y, k, seed, overrides, rec):
+    from sklearn.metrics import adjusted_mutual_info_score
     from common.metrics import quality
     from common.registry import fit_method
-    X, y, meta = load_dataset(slug)
-    k = meta["paper_k"]
-    seed = int(np.random.SeedSequence([BASE["seed"], meta["table1_order"], run]).generate_state(1)[0])
-    rec = {"dataset": slug, "run": run+1, "seed": seed, "k": k, "n": int(len(X))}
     t = time.perf_counter()
     zu = fit_method("DP-GA-PFCM", X, k, np.random.default_rng(seed),
                     copy.deepcopy(BASE)).labels(BASE["hard_labels"])
