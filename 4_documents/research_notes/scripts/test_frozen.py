@@ -24,7 +24,7 @@ CODE = Path(__file__).resolve().parents[3]/"2_models_code"
 sys.path.insert(0, str(CODE))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from arbiter_dev import rule_a, rule_b  # noqa: E402
+from arbiter_dev import rule_a, rule_a_sym, rule_b  # noqa: E402
 
 BASE = json.loads((CODE/"configs"/"corrected_reference.json").read_text())
 BASE.update(population=80, generations=100, use_gpu=False)
@@ -57,7 +57,8 @@ def run_task(task):
     rec["m4_seconds"] = time.perf_counter()-t
     za, ia = rule_a(X, zk, zu, k)
     zb, ib = rule_b(X, zk)
-    for name, z in (("zu", zu), ("zk", zk), ("a", za), ("b", zb), ("m4", m4)):
+    zs, is_ = rule_a_sym(X, zk, zu)  # exploratory, not pre-declared
+    for name, z in (("zu", zu), ("zk", zk), ("a", za), ("b", zb), ("s", zs), ("m4", m4)):
         q = quality(y, z)
         rec[f"{name}_ari"] = q["ari"]
         rec[f"{name}_purity"] = q["accuracy_purity"]
@@ -66,6 +67,7 @@ def run_task(task):
         rec[f"{name}_clusters"] = q["observed_clusters"]
     rec.update(ia)
     rec.update(ib)
+    rec.update(is_)
     return rec
 
 

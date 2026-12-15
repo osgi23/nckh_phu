@@ -115,6 +115,26 @@ def rule_a(X, zk, zu, k):
                 "a_unimodal": sum(u for u, _ in tests)}
 
 
+def rule_a_sym(X, z1, z2):
+    """EXPLORATORY, added after phase 4 (not pre-declared). Rule A assumed the
+    constrained solution never has fewer clusters; Lamarckian C* broke that.
+    Symmetric form: let `many` be the solution with more clusters and `few`
+    the other. Same dip test on the pairs of `many` that `few` merges: all
+    unimodal -> few, else many. Equal counts -> z1."""
+    n1, n2 = len(np.unique(z1)), len(np.unique(z2))
+    if n1 == n2:
+        return z1, {"s_reason": "equal_counts"}
+    many, few = (z1, z2) if n1 > n2 else (z2, z1)
+    majority = {c: np.bincount(few[many == c]).argmax() for c in np.unique(many)}
+    pairs = [(i, j) for i, j in itertools.combinations(sorted(majority), 2)
+             if majority[i] == majority[j]]
+    if not pairs:
+        return many, {"s_reason": "no_merged_pair"}
+    if all(dip_unimodal(X, many == i, many == j)[0] for i, j in pairs):
+        return few, {"s_reason": "all_unimodal"}
+    return many, {"s_reason": "some_bimodal"}
+
+
 def rule_b(X, zk):
     z = zk.copy()
     merges = 0
@@ -150,13 +170,15 @@ def run_task(task):
                     cstar).labels(cstar["hard_labels"])
     za, ia = rule_a(X, zk, zu, k)
     zb, ib = rule_b(X, zk)
+    zs, is_ = rule_a_sym(X, zk, zu)
     rec = {"suite": suite, "dataset": tag, "run": run+1, "seed": seed, "k": k, "n": int(len(X))}
-    for name, z in (("zu", zu), ("zk", zk), ("a", za), ("b", zb)):
+    for name, z in (("zu", zu), ("zk", zk), ("a", za), ("b", zb), ("s", zs)):
         rec[f"{name}_ari"] = float(adjusted_rand_score(y, z))
         rec[f"{name}_ami"] = float(adjusted_mutual_info_score(y, z))
         rec[f"{name}_clusters"] = int(len(np.unique(z)))
     rec.update(ia)
     rec.update(ib)
+    rec.update(is_)
     return rec
 
 
