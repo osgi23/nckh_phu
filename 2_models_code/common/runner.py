@@ -83,6 +83,19 @@ def validate_config(cfg):
     cp=cfg.get("collapse_penalty",0.0)
     if isinstance(cp,bool) or not isinstance(cp,(int,float)) or not np.isfinite(cp) or cp<0:
         raise ValueError("collapse_penalty must be a finite number >= 0.")
+    if cfg.get("center_selection","topk") not in ("topk","dispersion"):
+        raise ValueError("center_selection: topk or dispersion.")
+    if cfg.get("separation_mode","absolute") not in ("absolute","relative"):
+        raise ValueError("separation_mode: absolute or relative.")
+    if cfg.get("selection","inverse") not in ("inverse","linear"):
+        raise ValueError("selection: inverse or linear.")
+    for key in ("separation_regularizer","degenerate_penalty","min_center_distance"):
+        v=cfg.get(key,0.0)
+        if isinstance(v,bool) or not isinstance(v,(int,float)) or not np.isfinite(v) or v<0:
+            raise ValueError(f"{key} must be a finite number >= 0.")
+    for key in ("dispersion_cap","penalize_degenerate_centers","mutation_precision_range"):
+        if not isinstance(cfg.get(key,False),bool):
+            raise ValueError(f"{key} must be a boolean.")
     if not isinstance(cfg.get("collapse_repair",False),bool):
         raise ValueError("collapse_repair must be a boolean.")
     if not isinstance(cfg.get("final_collapse_guard",False),bool):

@@ -76,6 +76,28 @@ def density_peak_centers(X, k, cfg):
     chosen = candidates[:k]
     if len(chosen) < k:
         raise ValueError("k exceeds the number of distinct feature vectors.")
+    selection = cfg.get("center_selection", "topk")
+    if selection not in ("topk", "dispersion"):
+        raise ValueError("center_selection: topk or dispersion.")
+    if selection == "dispersion" and k > 1:
+        # Ported from branch main (H2, "D-DPC"): greedy picks of
+        # rho*delta*phi, where phi = d(x, chosen)/dc penalises candidates near
+        # an already chosen centre. dispersion_cap=True uses min(1, d/dc), as
+        # the main branch's own write-up states: phi is then only an exclusion
+        # zone of radius dc. Uncapped (main's code) also rewards far points,
+        # i.e. outliers, on top of delta already doing so.
+        cap = bool(cfg.get("dispersion_cap", True))
+        chosen = [int(np.argmax(score))]
+        nearest_chosen = cdist(X, X[chosen]).ravel()
+        for _ in range(1, k):
+            phi = nearest_chosen/(dc+1e-12)
+            if cap:
+                phi = np.minimum(phi, 1.0)
+            adjusted = score*phi
+            adjusted[chosen] = -np.inf
+            pick = int(np.argmax(adjusted))
+            chosen.append(pick)
+            nearest_chosen = np.minimum(nearest_chosen, cdist(X, X[[pick]]).ravel())
     return X[chosen].copy(), {"dc": dc, "dc_mode": mode, "dc_pairs": pairs,
                              "indices": chosen, "rho": rho.tolist(), "delta": delta.tolist(),
                              "density_mode": density_mode, "candidates": candidates}

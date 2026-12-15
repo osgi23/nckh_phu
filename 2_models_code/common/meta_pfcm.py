@@ -76,7 +76,9 @@ class PFCMSearch:
                   and cfg["fitness"] not in ("ch", "db", "silhouette")
                   and float(cfg.get("collapse_penalty", 0.0)) <= 0.0
                   and not cfg.get("collapse_repair", False)
-                  and int(cfg.get("fitness_horizon", 1)) <= 1)
+                  and int(cfg.get("fitness_horizon", 1)) <= 1
+                  and float(cfg.get("separation_regularizer", 0.0)) <= 0.0
+                  and not cfg.get("penalize_degenerate_centers", False))
         if self.device in ("cuda", "gpu", "auto") and gpu_ok:
             try:
                 from common.gpu_evaluator import is_gpu_supported, GPUBatchedPFCM
@@ -172,6 +174,26 @@ class PFCMSearch:
                 scores[i] = cvi_loss(self.X, d2.argmin(axis=1), kind)
             else:
                 raise ValueError(f"Unknown fitness: {kind}")
+            # Ported from branch main (H1): penalise the closest pair of centres.
+            lam = float(self.cfg.get("separation_regularizer", 0.0))
+            if (lam > 0.0 or self.cfg.get("penalize_degenerate_centers", False)) and self.k > 1:
+                sep2 = squared_distance(new, new)
+                np.fill_diagonal(sep2, np.inf)
+                min_sep2 = float(sep2.min())
+                if lam > 0.0:
+                    if self.cfg.get("separation_mode", "absolute") == "absolute":
+                        # main's form: lambda/(min||vj-vl||^2+eps). Not scale
+                        # invariant: J grows with N, this term does not.
+                        scores[i] += lam/(min_sep2+1e-6)
+                    else:
+                        # Scale-free alternative: a Xie-Beni ratio (mean squared
+                        # distance to the nearest centre over min separation),
+                        # applied relative to the objective's own magnitude.
+                        xb = float(d2.min(axis=1).mean())/(min_sep2+1e-12)
+                        scores[i] += abs(scores[i])*lam*xb
+                if (self.cfg.get("penalize_degenerate_centers", False)
+                        and np.sqrt(min_sep2) < self.cfg.get("min_center_distance", 0.02)):
+                    scores[i] += float(self.cfg.get("degenerate_penalty", 1e5))
             # Label-free collapse penalty. observed clusters < k needs no ground
             # truth to detect, so this is admissible inside the search. Scoring
             # multiplicatively keeps the ranking inside one deficiency level and

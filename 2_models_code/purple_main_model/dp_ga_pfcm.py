@@ -12,8 +12,15 @@ def genetic_algorithm(problem, initial, rng, cfg):
     trace = [{"generation": 0, "best_fitness": best_cost,
               "evaluations": problem.evaluations}]
     for generation in range(1, cfg["generations"]+1):
-        # Positive minimizing loss -> inverse-loss roulette. Choice missing in paper.
-        weights = 1.0/np.maximum(fitness, 1e-12)
+        if cfg.get("selection", "inverse") == "linear":
+            # Ported from branch main: linear scaling of the loss into
+            # roulette weights, w_i = (f_max - f_i)/(f_max - f_min) + 0.05.
+            f_max, f_min = fitness.max(), fitness.min()
+            weights = ((f_max-fitness)/(f_max-f_min+1e-12)+0.05
+                       if f_max > f_min else np.ones(size))
+        else:
+            # Positive minimizing loss -> inverse-loss roulette. Choice missing in paper.
+            weights = 1.0/np.maximum(fitness, 1e-12)
         probabilities = weights/weights.sum()
         parents = pop[rng.choice(size, size=size, p=probabilities)].copy()
         children = parents.copy()
@@ -27,7 +34,11 @@ def genetic_algorithm(problem, initial, rng, cfg):
             if rng.random() < cfg["mutation_rate"]:
                 j = int(rng.integers(width))
                 sign = rng.choice([-1.0, 1.0])
-                q = 2.0**(-rng.random()*cfg["mutation_precision"])
+                # mutation_precision_range (ported from main): k drawn from
+                # {4,...,20} per mutation, Eq.(16), instead of a fixed k.
+                k_prec = (rng.integers(4, 21) if cfg.get("mutation_precision_range", False)
+                          else cfg["mutation_precision"])
+                q = 2.0**(-rng.random()*k_prec)
                 extent = cfg["mutation_range"]*(problem.high[j]-problem.low[j])
                 children[i, j] += sign*extent*q
         children, next_fitness = problem.evaluate(children)
