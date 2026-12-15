@@ -2,7 +2,7 @@
 import copy,json,sys,time
 from pathlib import Path
 import numpy as np
-CODE=Path("/home/user/nckh_phu/2_models_code"); sys.path.insert(0,str(CODE))
+CODE=Path(__file__).resolve().parents[3]/"2_models_code"; sys.path.insert(0,str(CODE))
 from common.data import load_dataset
 from common.metrics import quality
 from common.consensus import select_fuzzifier, pin_fuzzifier, consensus_labels

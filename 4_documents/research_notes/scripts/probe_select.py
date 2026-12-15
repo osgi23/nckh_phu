@@ -11,7 +11,7 @@ and worst settings available. Oracle column is for reference only.
 import json,sys
 from pathlib import Path
 import numpy as np
-CODE=Path("/home/user/nckh_phu/2_models_code"); sys.path.insert(0,str(CODE))
+CODE=Path(__file__).resolve().parents[3]/"2_models_code"; sys.path.insert(0,str(CODE))
 from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score, silhouette_score
 from common.data import load_dataset
 from common.density_peak import density_peak_centers

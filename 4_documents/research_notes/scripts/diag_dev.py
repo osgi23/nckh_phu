@@ -1,7 +1,7 @@
 import json,sys,copy,time
 from pathlib import Path
 import numpy as np
-CODE=Path("/home/user/nckh_phu/2_models_code"); sys.path.insert(0,str(CODE))
+CODE=Path(__file__).resolve().parents[3]/"2_models_code"; sys.path.insert(0,str(CODE))
 from common.data import load_dataset,dataset_names
 from common.metrics import quality
 from common.registry import fit_method

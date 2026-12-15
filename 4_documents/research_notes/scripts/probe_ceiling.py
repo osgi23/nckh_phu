@@ -3,7 +3,7 @@ search space, versus the ARI the fitness actually selects. Synthetic dev sets.""
 import copy,json,sys
 from pathlib import Path
 import numpy as np
-CODE=Path("/home/user/nckh_phu/2_models_code"); sys.path.insert(0,str(CODE))
+CODE=Path(__file__).resolve().parents[3]/"2_models_code"; sys.path.insert(0,str(CODE))
 from common.density_peak import density_peak_centers
 from common.meta_pfcm import PFCMSearch
 from common.metrics import quality

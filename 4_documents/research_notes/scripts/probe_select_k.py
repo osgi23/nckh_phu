@@ -5,7 +5,7 @@ preferring merged partitions; this removes exactly that escape route."""
 import json,sys,itertools
 from pathlib import Path
 import numpy as np
-CODE=Path("/home/user/nckh_phu/2_models_code"); sys.path.insert(0,str(CODE))
+CODE=Path(__file__).resolve().parents[3]/"2_models_code"; sys.path.insert(0,str(CODE))
 from sklearn.metrics import adjusted_rand_score, calinski_harabasz_score
 from common.data import load_dataset
 from common.density_peak import density_peak_centers

@@ -75,7 +75,7 @@ def validate_config(cfg):
     if cfg["gamma_refresh"] not in ("each_step","fixed"):
         raise ValueError("gamma_refresh: each_step or fixed.")
     if cfg["fitness"] not in ("fcm","pfcm","sse","fcm_reference","ch","db","silhouette"):
-        raise ValueError("fitness: fcm, pfcm, sse or fcm_reference.")
+        raise ValueError("fitness: fcm, pfcm, sse, fcm_reference, ch, db or silhouette.")
     if cfg.get("density_mode","gaussian") not in ("gaussian","local_scaled"):
         raise ValueError("density_mode: gaussian or local_scaled.")
     if cfg.get("init_mode","jitter") not in ("jitter","diverse"):

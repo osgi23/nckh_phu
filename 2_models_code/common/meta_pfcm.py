@@ -11,16 +11,25 @@ from common.numerics import pfcm_step, final_state, squared_distance, solve_pfcm
 # Every variant is a LOSS to minimise; a degenerate partition gets a penalty.
 CVI_PENALTY = 1e6
 
-def repair_collapsed(X, centers, d2, k):
+def hard_labels(d2, t, rule):
+    """Hard partition under the configured rule, matching PFCMResult.labels."""
+    if rule == "typicality" and t is not None:
+        return t.argmax(axis=1)
+    return d2.argmin(axis=1)
+
+
+def repair_collapsed(X, centers, d2, k, labels=None):
     """Move unused centres onto the worst-served points (empty-cluster repair).
 
     A PFCM step can leave a centre with no nearest point, so the hard partition
     has fewer than k clusters. The fuzzy objective REWARDS that (fewer, tighter
     clusters cost less), which is why a large fuzzifier merges clusters. This
     puts each unused centre on the point currently farthest from its own
-    nearest centre, the standard farthest-point repair.
+    nearest centre, the standard farthest-point repair. `labels` is the hard
+    partition under the configured rule; nearest-centre when omitted.
     """
-    labels = d2.argmin(axis=1)
+    if labels is None:
+        labels = d2.argmin(axis=1)
     used = np.unique(labels)
     missing = np.setdiff1d(np.arange(k), used)
     if not len(missing):
@@ -62,7 +71,12 @@ class PFCMSearch:
         self.use_gpu = False
         # The batched GPU kernel only implements the fuzzy objectives; CVI
         # fitness must stay on the CPU path or the two would disagree silently.
-        gpu_ok = cfg.get("use_gpu", True) and cfg["fitness"] not in ("ch", "db", "silhouette")
+        # The same holds for the collapse options and multi-step horizon.
+        gpu_ok = (cfg.get("use_gpu", True)
+                  and cfg["fitness"] not in ("ch", "db", "silhouette")
+                  and float(cfg.get("collapse_penalty", 0.0)) <= 0.0
+                  and not cfg.get("collapse_repair", False)
+                  and int(cfg.get("fitness_horizon", 1)) <= 1)
         if self.device in ("cuda", "gpu", "auto") and gpu_ok:
             try:
                 from common.gpu_evaluator import is_gpu_supported, GPUBatchedPFCM
@@ -123,18 +137,23 @@ class PFCMSearch:
             # one-step score cannot see the merging that the final refinement
             # will produce. A longer horizon scores closer to what is returned.
             horizon = max(int(self.cfg.get("fitness_horizon", 1)), 1)
+            fixed = self.cfg["gamma_refresh"] == "fixed"
+            rule = self.cfg.get("hard_labels", "membership")
             new, gamma = pfcm_step(self.X, centers, params)
             for _ in range(horizon-1):
-                new, gamma = pfcm_step(self.X, new, params,
-                                       gamma if self.cfg["gamma_refresh"] == "fixed" else None)
+                new, gamma = pfcm_step(self.X, new, params, gamma if fixed else None)
             d2 = squared_distance(self.X, new)
+            u, t, objective, _ = final_state(self.X, new, params, gamma if fixed else None)
             if self.cfg.get("collapse_repair", False):
-                new, repaired = repair_collapsed(self.X, new, d2, self.k)
+                new, repaired = repair_collapsed(self.X, new, d2, self.k,
+                                                 hard_labels(d2, t, rule))
                 if repaired:
-                    new, gamma = pfcm_step(self.X, new, params)
+                    # Same dynamics as unrepaired genes: full horizon, same gamma rule.
+                    for _ in range(horizon):
+                        new, gamma = pfcm_step(self.X, new, params, gamma if fixed else None)
                     d2 = squared_distance(self.X, new)
-            u, t, objective, _ = final_state(
-                self.X, new, params, gamma if self.cfg["gamma_refresh"] == "fixed" else None)
+                    u, t, objective, _ = final_state(
+                        self.X, new, params, gamma if fixed else None)
             kind = self.cfg["fitness"]
             if kind == "fcm":
                 scores[i] = (u**params["w"]*d2).sum()  # literal Eq.(6)
@@ -159,7 +178,7 @@ class PFCMSearch:
             # is free of the objective's own scale.
             cp = float(self.cfg.get("collapse_penalty", 0.0))
             if cp > 0.0:
-                deficit = self.k - len(np.unique(d2.argmin(axis=1)))
+                deficit = self.k - len(np.unique(hard_labels(d2, t, rule)))
                 if deficit > 0:
                     scores[i] = abs(scores[i])*(1.0+cp)**deficit + cp*deficit
             if self.cfg["lamarckian"]:
@@ -185,7 +204,8 @@ def fit_meta(X, k, rng, cfg, optimizer):
     if cfg.get("final_collapse_guard", False):
         for _ in range(int(cfg.get("final_guard_max_rounds", 3))):
             d2 = squared_distance(X, result.centers)
-            fixed, repaired = repair_collapsed(X, result.centers, d2, k)
+            fixed, repaired = repair_collapsed(X, result.centers, d2, k,
+                                               result.labels(cfg["hard_labels"]))
             if not repaired:
                 break
             guard_rounds += 1

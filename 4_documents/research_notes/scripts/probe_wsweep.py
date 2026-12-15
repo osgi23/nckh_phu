@@ -3,7 +3,7 @@ No search at all, so this isolates the parameter region from the optimizer."""
 import copy,json,sys
 from pathlib import Path
 import numpy as np
-CODE=Path("/home/user/nckh_phu/2_models_code"); sys.path.insert(0,str(CODE))
+CODE=Path(__file__).resolve().parents[3]/"2_models_code"; sys.path.insert(0,str(CODE))
 from common.data import load_dataset
 from common.density_peak import density_peak_centers
 from common.metrics import quality

@@ -54,14 +54,15 @@ def select_fuzzifier(X, k, cfg, rng, fuzzifiers=DEFAULT_FUZZIFIERS,
     n = len(X)
     size = max(int(fraction*n), k+1)
     draws = [np.sort(rng.choice(n, size, replace=False)) for _ in range(int(subsamples))]
+    # DPC anchors do not depend on w: compute them once, not once per fuzzifier.
+    anchors, _ = density_peak_centers(X, k, cfg)
+    sub_anchor_list = [density_peak_centers(X[index], k, cfg)[0] for index in draws]
     rows = []
     for w in fuzzifiers:
-        anchors, _ = density_peak_centers(X, k, cfg)
         full = _labels_of(solve_pfcm(X, anchors.copy(),
                                      dict(cfg, a=1.0, b=1.0, w=float(w), eta=2.0)), cfg)
         parts = []
-        for index in draws:
-            sub_anchors, _ = density_peak_centers(X[index], k, cfg)
+        for index, sub_anchors in zip(draws, sub_anchor_list):
             sub = _labels_of(solve_pfcm(X[index], sub_anchors.copy(),
                                         dict(cfg, a=1.0, b=1.0, w=float(w), eta=2.0)), cfg)
             mapped = np.full(n, -1)
@@ -88,10 +89,11 @@ def pin_fuzzifier(cfg, w, slack=0.02):
     Bounds keep a small width because the config validator requires low < high.
     """
     low, high = cfg["parameter_bounds"]["w"]
-    centre = float(min(max(w, low+slack), high-slack))
+    # Keep the selected w itself as the seed; only the bounds are clipped.
+    centre = float(min(max(w, low), high))
     out = dict(cfg)
     out["parameter_bounds"] = dict(cfg["parameter_bounds"],
-                                   w=[centre-slack, centre+slack])
+                                   w=[max(low, centre-slack), min(high, centre+slack)])
     out["w"] = centre
     return out
 
