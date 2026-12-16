@@ -83,24 +83,24 @@ def confirm(out, winner, path, metric="ari"):
     means, oracle, ks = table(recs, metric)
     ds = sorted(means)
     groups = {"không lồi": [d for d in ds if oracle[d] < 0.5],
-              "lồi": [d for d in ds if oracle[d] >= 0.5], "cả 27": ds}
+              "lồi": [d for d in ds if oracle[d] >= 0.5], "tất cả": ds}
     lines = [f"# Vòng 3: xác nhận trên tập mới, metric {metric.upper()}", "",
              f"{len(ds)} bộ, {len(recs)} lần chạy. W = {winner}.",
              f"Nhóm không lồi ({len(groups['không lồi'])}): {', '.join(groups['không lồi'])}", "",
              "## Kiểm định đặt trước", "",
              "| Giả thuyết | Nhóm | Δ (W − P0) | KTC 95% | Wilcoxon p | +/− | kết luận |",
              "|---|---|---:|---|---:|---:|---|"]
-    for h, g in (("H1", "không lồi"), ("H2", "lồi"), ("H3", "cả 27")):
+    for h, g in (("H1", "không lồi"), ("H2", "lồi"), ("H3", "tất cả")):
         dlt, p, lo, hi, a, b = test(means, groups[g], winner, "P0")
         v = verdict(p, lo, hi)
         if h == "H2":
             v = "gây hại" if (p < 0.05 and hi < 0) else ("không gây hại" if lo > -0.02 else "chưa kết luận")
         lines.append(f"| {h} | {g} | {dlt:+.4f} | [{lo:+.4f}, {hi:+.4f}] | {p:.4f} | {a}/{b} | {v} |")
     lines += ["", "## Mọi phương pháp (khám phá)", "",
-              "| Phương pháp | không lồi | lồi | cả 27 | Δ vs P0 (cả 27) | p | thời gian (s) |",
+              "| Phương pháp | không lồi | lồi | tất cả | Δ vs P0 (tất cả) | p | thời gian (s) |",
               "|---|---:|---:|---:|---:|---:|---:|"]
     for m in ALL:
-        cols = [np.mean([means[d][m] for d in groups[g]]) for g in ("không lồi", "lồi", "cả 27")]
+        cols = [np.mean([means[d][m] for d in groups[g]]) for g in ("không lồi", "lồi", "tất cả")]
         dlt, p, *_ = test(means, ds, m, "P0") if m != "P0" else (0.0, 1.0)
         lines.append(f"| {m} | {cols[0]:.4f} | {cols[1]:.4f} | {cols[2]:.4f} | {dlt:+.4f} | {p:.4f} | {secs(recs, m):.1f} |")
     picks = defaultdict(lambda: defaultdict(int))
