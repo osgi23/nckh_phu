@@ -211,7 +211,19 @@ class PFCMSearch:
         return updated, scores
 
 def fit_meta(X, k, rng, cfg, optimizer):
-    anchors, dpc = density_peak_centers(X, k, cfg)
+    anchor_init = cfg.get("anchor_init", "dpc")
+    if anchor_init == "dpc":
+        anchors, dpc = density_peak_centers(X, k, cfg)
+    elif anchor_init == "kmeans":
+        # Round 4: on a row-normalised spectral embedding whole clusters
+        # collapse onto (near-)identical points and DPC picks coincident peaks.
+        # k-means (fixed random_state, so the GA's rng stream is untouched)
+        # gives one anchor per collapsed cluster instead.
+        from sklearn.cluster import KMeans
+        anchors = KMeans(k, n_init=10, random_state=0).fit(X).cluster_centers_
+        dpc = {"anchor_init": "kmeans"}
+    else:
+        raise ValueError("anchor_init: dpc or kmeans.")
     problem = PFCMSearch(X, k, cfg)
     initial = problem.initial(anchors, rng, dpc.get("candidates"))
     best, best_fitness, trace = optimizer(problem, initial, rng, cfg)
