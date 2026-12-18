@@ -21,6 +21,7 @@
   "mutation_range": 0.1,
   "mutation_precision": 10,
   "mutation_precision_range": true,
+  "selection": "linear",
   "elite_count": 1,
   "seed_jitter": 0.05,
   "penalize_degenerate_centers": true,

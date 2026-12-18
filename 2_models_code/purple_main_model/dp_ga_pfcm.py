@@ -12,19 +12,16 @@ def genetic_algorithm(problem, initial, rng, cfg):
     trace = [{"generation": 0, "best_fitness": best_cost,
               "evaluations": problem.evaluations}]
     for generation in range(1, cfg["generations"]+1):
-        # Step 7: Roulette wheel selection for minimization problem.
-        # [CHÚ THÍCH BỔ SUNG - KHÔNG CÓ SẴN TRONG BÀI BÁO]:
-        # Bài báo chỉ ghi "roulette wheel selection" mà không cung cấp công thức chuyển đổi từ hàm loss (cần cực tiểu hóa)
-        # sang xác suất chọn lọc. Nếu dùng trực tiếp 1/loss thì khi loss chênh lệch nhỏ sẽ bị mất áp lực chọn lọc (gần như ngẫu nhiên đều),
-        # hoặc khi w lớn loss -> 0 sẽ bị bùng nổ xác suất. Ta áp dụng phép chuẩn hóa tuyến tính (linear scaling):
-        # w_i = (f_max - f_i) / (f_max - f_min + eps) + 0.05 để đảm bảo áp lực chọn lọc ổn định.
-        f_max = fitness.max()
-        f_min = fitness.min()
-        if f_max > f_min:
-            weights = (f_max - fitness) / (f_max - f_min + 1e-12) + 0.05
+        if cfg.get("selection", "inverse") == "linear":
+            # Ported from branch main: linear scaling of the loss into
+            # roulette weights, w_i = (f_max - f_i)/(f_max - f_min) + 0.05.
+            f_max, f_min = fitness.max(), fitness.min()
+            weights = ((f_max-fitness)/(f_max-f_min+1e-12)+0.05
+                       if f_max > f_min else np.ones(size))
         else:
-            weights = np.ones(size)
-        probabilities = weights / weights.sum()
+            # Positive minimizing loss -> inverse-loss roulette. Choice missing in paper.
+            weights = 1.0/np.maximum(fitness, 1e-12)
+        probabilities = weights/weights.sum()
         parents = pop[rng.choice(size, size=size, p=probabilities)].copy()
         children = parents.copy()
         for j in range(0, size-1, 2):
@@ -38,7 +35,10 @@ def genetic_algorithm(problem, initial, rng, cfg):
             if rng.random() < cfg["mutation_rate"]:
                 j = int(rng.integers(width))
                 sign = rng.choice([-1.0, 1.0])
-                k_prec = rng.integers(4, 21) if cfg.get("mutation_precision_range", True) else cfg.get("mutation_precision", 10)
+                # mutation_precision_range (ported from main): k drawn from
+                # {4,...,20} per mutation, Eq.(16), instead of a fixed k.
+                k_prec = (rng.integers(4, 21) if cfg.get("mutation_precision_range", False)
+                          else cfg["mutation_precision"])
                 q = 2.0**(-rng.random()*k_prec)
                 extent = cfg["mutation_range"]*(problem.high[j]-problem.low[j])
                 children[i, j] += sign*extent*q
