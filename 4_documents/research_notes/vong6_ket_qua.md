@@ -127,7 +127,7 @@ Qua ba tập xác nhận độc lập do ba nguồn khác nhau tạo, hiệu ứ
   - heart-statlog: −0.34. P0 đạt 0.33, A_KMGA đạt −0.01.
   - balance-scale: −0.09.
   - Nhiều bộ thực có oracle thấp, tức là nhãn không ứng với cấu trúc hình học, nên chọn phương pháp nào cũng gần như ngẫu nhiên.
-- **letter (k = 26).** A_KMGA đạt 0.016, KM_K trên cùng embedding đạt 0.166. Đây là chỗ hỏng đã biết: với k lớn (vòng 3: a1, k = 20), GA của P0 không giữ được k cụm. Đề xuất cho vòng sau, chưa kiểm định: với k > 15, dùng KM_K thay cho GA.
+- **letter (k = 26).** A_KMGA đạt 0.016, KM_K trên cùng embedding đạt 0.166. A_KMGA chỉ giữ được khoảng 12/26 cụm. (Đính chính: bản đầu gán việc này cho "k lớn" như a1 ở vòng 3; thực ra A_KMGA giữ đủ cụm ở a1, d31, a2, fourty. Ca a1 của vòng 3 thuộc SPK_GA. Ở letter, nguyên nhân là các cụm chồng lấn.)
 - **K1.** A_KMGA − KM_K = −0.003, chưa kết luận, 47 trong 62 bộ hòa. Như các vòng 4–5, phần GA-PFCM chạy trên embedding không thêm gì so với k-means trên embedding. Lợi ích đến từ biểu diễn phổ, không phải từ bộ tối ưu.
 - **Thời gian trung bình mỗi lần chạy.**
 

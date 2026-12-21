@@ -100,9 +100,10 @@ Con số nên trích dẫn cho miền không lồi là **+0.34 (vòng 5)**. Các
 ## 5. Hạn chế và điểm yếu đã biết
 
 1. **GA không đóng góp.** Trên embedding, A_KMGA − KM_K nằm trong ±0.01 ở mọi vòng: +0.005 (vòng 4), −0.004 (vòng 5), −0.003 (vòng 6). Một người phản biện sẽ hỏi vì sao không dùng thẳng spectral clustering. Câu trả lời trung thực: A_KMGA là cách đưa PFCM vào khung phổ, và cho ARI tương đương spectral clustering chuẩn.
-2. **k lớn.** GA không giữ được k cụm:
-   - a1 (k = 20, vòng 3);
-   - letter (k = 26, vòng 6): A_KMGA 0.016 so với KM_K 0.166.
+2. **Mất cụm khi các cụm chồng lấn (không phải do k lớn).** Trên dữ liệu đã xem, A_KMGA giữ đủ k cụm ở mọi bộ k lớn tách rời (a1 k = 20, d31 k = 31, a2 k = 35, fourty k = 40). Nó chỉ mất cụm ở hai bộ có cụm chồng lấn:
+   - letter (k = 26, vòng 6): còn khoảng 12 cụm, ARI 0.016 so với 0.166 của KM_K;
+   - worms_2 (k = 35): còn 28–30 cụm.
+   (Đính chính: bản đầu ghi "a1 (k = 20, vòng 3)" là ví dụ; ca hỏng đó thuộc SPK_GA khởi tạo DPC, không phải A_KMGA.)
 3. **Gauss chồng lấn.** Nhúng phổ mất một ít thông tin: −0.01 ở vòng 6.
 4. **Dữ liệu thực có oracle thấp.** Không phương pháp nào ổn định. heart-statlog: P0 0.33, A_KMGA −0.01.
 5. **Genie là baseline mạnh ngoài họ PFCM.**
@@ -119,10 +120,11 @@ Con số nên trích dẫn cho miền không lồi là **+0.34 (vòng 5)**. Các
 | Lỗi điểm trùng trong đồ thị 7-NN (commit c57b790). Chẩn đoán "đảo ngoại lai" ở vòng 4 là sai. | hộp đính chính ở `vong4_ket_qua.md` và `vong5_ket_qua.md` |
 | Vòng 3: "k ≤ 15" sai (a1 có k = 20). | `vong3_ket_qua.md` |
 | Vòng 6: số "+0.49" gán cho vòng 5 là sai. Số đúng là +0.344; +0.49 là của vòng 4. | `vong6_ket_qua.md` |
+| Tổng hợp và vòng 6: "A_KMGA hỏng khi k lớn" sai. A_KMGA chỉ mất cụm khi cụm chồng lấn (letter, worms_2); ca a1 thuộc SPK_GA. | mục 5 ở trên, `vong6_ket_qua.md` |
 
 ## 7. Việc nên làm tiếp (chưa kiểm định)
 
-1. **Xử lý k lớn.** Dùng KM_K thay GA khi k > 15, hoặc khởi tạo GA từ toàn bộ nghiệm k-means. Cần khai báo trước và một tập mới có nhiều bộ k lớn.
+1. **Chống mất cụm.** Dùng các tùy chọn không nhãn sẵn có của `fit_meta` (sửa cụm rỗng sau bước cuối, phạt thiếu cụm trong fitness). Cần khai báo trước và một tập mới có nhiều cụm chồng lấn.
 2. **So với spectral clustering và Genie một cách chính thức** trên tập do người khác tạo, để định vị A_KMGA trung thực trong bài báo.
 3. **Chọn k-NN (5, 7, 15) không dùng nhãn**, ví dụ bằng eigengap. Khám phá vòng 6 cho thấy KMK5 ngang A_KMGA, nên dư địa ở đây có lẽ nhỏ.
 4. **Viết bài báo theo luận điểm ở mục 0**, với vòng 5 là bằng chứng chính, các vòng 4 và 6 là bằng chứng phụ.
