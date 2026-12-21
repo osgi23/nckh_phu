@@ -2,7 +2,8 @@
 import numpy as np
 from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score, silhouette_score
 from common.density_peak import density_peak_centers
-from common.numerics import pfcm_step, final_state, squared_distance, solve_pfcm, memberships
+from common.numerics import (ClusterResult, pfcm_step, final_state, squared_distance, solve_pfcm,
+                             memberships)
 
 # Internal cluster-validity fitness. These read the hard partition, not the
 # fuzzy objective, so a chromosome cannot lower its score by moving w or by
@@ -210,6 +211,24 @@ class PFCMSearch:
             raise FloatingPointError("Non-finite fitness; inspect parameter bounds.")
         return updated, scores
 
+def collapse_fallback(X, k, result, anchors, cfg):
+    """Round 7 safety net (label-free): if the returned hard partition has
+    fewer than k clusters, return PFCM evaluated at the anchors instead (no
+    iterations), provided that keeps more clusters. With membership labels
+    this is exactly the nearest-anchor partition, i.e. k-means on X when
+    anchor_init = "kmeans". Returns (result, used)."""
+    rule = cfg.get("hard_labels", "membership")
+    have = len(np.unique(result.labels(rule)))
+    if have >= k:
+        return result, False
+    u, t, objective, gamma = final_state(X, anchors, result.params)
+    fallback = ClusterResult(anchors.copy(), u, t, objective, 0, dict(result.params), [],
+                             dict(result.diagnostics, gamma=gamma.tolist()))
+    if len(np.unique(fallback.labels(rule))) <= have:
+        return result, False
+    return fallback, True
+
+
 def fit_meta(X, k, rng, cfg, optimizer):
     anchor_init = cfg.get("anchor_init", "dpc")
     if anchor_init == "dpc":
@@ -244,7 +263,12 @@ def fit_meta(X, k, rng, cfg, optimizer):
                 break
             guard_rounds += 1
             result = solve_pfcm(X, fixed, final_cfg)
+    fallback_used = False
+    if cfg.get("collapse_fallback", False):
+        result, fallback_used = collapse_fallback(X, k, result, anchors, cfg)
     result.diagnostics.update({
+        "collapse_fallback": bool(cfg.get("collapse_fallback", False)),
+        "collapse_fallback_used": fallback_used,
         "final_collapse_guard": bool(cfg.get("final_collapse_guard", False)),
         "final_guard_rounds": guard_rounds,
         "fitness_horizon": int(cfg.get("fitness_horizon", 1)),

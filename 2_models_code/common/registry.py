@@ -11,6 +11,7 @@ METHODS={
 "DP-FCM":("blue","blue_baselines.dp_fcm",True),
 "DP-PFCM":("blue","blue_baselines.dp_pfcm",True),
 "DP-GA-PFCM":("purple","purple_main_model.dp_ga_pfcm",True),
+"SP-DP-GA-PFCM":("purple","purple_main_model.sp_dp_ga_pfcm",True),
 "DP-PSO-PFCM":("orange","orange_comparisons.dp_pso_pfcm",True),
 "DP-SCA-PFCM":("orange","orange_comparisons.dp_sca_pfcm",True),
 "DP-FBI-PFCM":("orange","orange_comparisons.dp_fbi_pfcm",True),

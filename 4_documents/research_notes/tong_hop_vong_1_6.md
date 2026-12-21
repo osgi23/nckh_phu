@@ -61,6 +61,10 @@ File này tóm tắt và dẫn tới các ghi chú chi tiết. Mọi con số l�
 
 Code nằm trong `2_models_code/common/kernel_pfcm.py` và `meta_pfcm.py` (`anchor_init="kmeans"`). Thời gian khoảng 1.6–2 lần P0.
 
+**Cập nhật vòng 7.** Phương pháp được đóng gói thành `SP-DP-GA-PFCM` (`2_models_code/purple_main_model/sp_dp_ga_pfcm.py`), có thêm lưới an toàn:
+- Nếu kết quả thiếu cụm, phương pháp trả về PFCM tại tâm k-means. Điều kiện này không dùng nhãn.
+- Trên tập xác nhận vòng 4–6, lưới chỉ kích hoạt 2 trên 647 lần chạy (letter) và không đổi kết luận nào. Chi tiết trong `kham_pha_vong7.md`.
+
 ## 3. Bằng chứng theo nhóm dữ liệu (ARI, Δ = A_KMGA − P0)
 
 | Nhóm | Vòng 4 (v2) | Vòng 5 (v2) | Vòng 6 | Gộp mô tả 4–6 |

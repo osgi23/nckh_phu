@@ -101,3 +101,31 @@ So với G7 trên 254 bộ:
    - lưới an toàn KM_K khi mất cụm;
    - k-NN = 10 thay vì 7. Mức +0.008 nhỏ hơn ROPE, nên không bắt buộc.
 3. **Với bài báo:** đóng góp vẫn là biểu diễn phổ cho họ PFCM. Các thuộc tính "riêng" của PFCM (độ điển hình, độ thuộc mờ) không cho lợi thế đo được so với công cụ đơn giản trên các bộ này. Kết quả âm này nên được báo cáo.
+
+## Bổ sung (sau khi chốt): lưới an toàn đã được thêm
+
+Theo quyết định sau khám phá, lưới an toàn được đưa vào phương pháp đề xuất.
+
+**Code:**
+- `2_models_code/common/meta_pfcm.py`: thêm `collapse_fallback`, tùy chọn `collapse_fallback`, mặc định tắt.
+- `2_models_code/purple_main_model/sp_dp_ga_pfcm.py`: phương pháp đăng ký `SP-DP-GA-PFCM`. Đây là A_KMGA cộng lưới an toàn.
+
+**Test:**
+- `tests/test_collapse_fallback.py`: 4 test.
+- `tests/test_sp_dp_ga_pfcm.py`: 2 test. Một test kiểm tra SP-DP-GA-PFCM trùng pipeline A_KMGA của các script.
+- Toàn bộ 60 test đều qua (1 test bỏ qua là có sẵn từ trước).
+
+**Kiểm tra trực tiếp, seed 1:**
+
+| Bộ | A_KMGA | Có lưới an toàn | Ghi chú |
+|---|---|---|---|
+| letter | 0.010 (4 cụm) | 0.166 (26 cụm) | phân hoạch trùng tuyệt đối KM_K |
+| worms_2 | 0.259 (28 cụm) | 0.327 (35 cụm) | phân hoạch trùng tuyệt đối KM_K |
+| a1 | 0.946 | 0.946 | không kích hoạt |
+
+**Ảnh hưởng hậu kiểm lên tập xác nhận vòng 4–6** (`data/ablation/vong7_fallback_hau_kiem.md`, script `scripts/analyze_vong7_fallback.py`):
+- Lưới chỉ kích hoạt **2 trên 647 lần chạy**, cả hai ở real/letter (vòng 6).
+- A_KMGA − P0 trên 62 bộ của vòng 6: +0.3693 → +0.3709. Nhóm lồi + thực: +0.0037 → +0.0083.
+- Vòng 4 và vòng 5 không đổi.
+- **Không kết luận nào của các vòng trước thay đổi.**
+- Vì lưới an toàn được thêm sau khi xem kết quả, phần này chỉ là mô tả, không phải kiểm định mới.
