@@ -22,10 +22,24 @@ from .numerics import EPS, ClusterResult, gamma_values, memberships, typicalitie
 
 
 def knn_distances(X, knn=7):
-    """Distance from every point to its knn-th nearest neighbour (self excluded)."""
+    """Distance from every point to its knn-th nearest neighbour among the
+    points at a *different location* (self and exact duplicates excluded).
+
+    Fix (2026-12-21): counting duplicates as neighbours gave s_i = 0 for any
+    point with >= knn copies; the self-tuning affinity then cut such a group
+    off from the rest of the graph as a spurious island (h2mg_2_30, rounds 4-5).
+    Without duplicates the value is unchanged.
+    """
     d = cdist(X, X)
-    knn = min(knn, len(X)-1)
-    return np.partition(d, knn, axis=1)[:, knn], d
+    positive = np.where(d > EPS, d, np.inf)
+    distinct = np.isfinite(positive).sum(axis=1)
+    kk = int(min(knn, max(distinct.max(), 1)))
+    s = np.partition(positive, kk-1, axis=1)[:, kk-1]
+    if not np.isfinite(s).all():
+        # a point with fewer than kk distinct neighbours: its farthest one
+        far = np.where(np.isfinite(positive), positive, -np.inf).max(axis=1)
+        s = np.where(np.isfinite(s), s, np.maximum(far, EPS))
+    return s, d
 
 
 def self_tuning_affinity(X, knn=7, graph="full"):
