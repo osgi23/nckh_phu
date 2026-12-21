@@ -17,6 +17,7 @@ from analyze_vong3 import test, verdict
 PORTFOLIO = ["A_KMGA", "GEN", "GMM"]
 METHODS = ["P0", "A_KMGA", "KM_K", "GEN", "GMM", "PF_DBCV"]
 ROPE = 0.01
+TAG = {"A_KMGA": "A", "GEN": "N", "GMM": "M"}
 
 
 def load(path):
@@ -154,11 +155,11 @@ def confirm(out, path, metric="ari"):
         rs = [r for r in recs if r["dataset"] in set(g[grp])]
         lines.append(f"| {grp} | "+" | ".join(f"{100*sum(r['PF_DBCV_pick'] == m for r in rs)/len(rs):.0f}%"
                                                for m in PORTFOLIO)+" |")
-    lines += ["", "## Theo bộ", "", "| Bộ | oracle | k | "+" | ".join(METHODS)+" | chọn |",
+    lines += ["", "## Theo bộ", "", "Cột chọn: lựa chọn của PF_DBCV ở 3 seed (A = A_KMGA, N = GEN, M = GMM).", "", "| Bộ | oracle | k | "+" | ".join(METHODS)+" | chọn |",
               "|---|---:|---:|"+"---:|"*len(METHODS)+"---|"]
     picks = defaultdict(list)
     for r in recs:
-        picks[r["dataset"]].append(r["PF_DBCV_pick"][0])
+        picks[r["dataset"]].append(TAG[r["PF_DBCV_pick"]])
     for d in sorted(ds, key=lambda d: (kind(d), oracle[d], d)):
         lines.append(f"| {d} | {oracle[d]:.2f} | {ks[d]} | "+" | ".join(f"{means[d][m]:.3f}" for m in METHODS)
                      + f" | {''.join(picks[d])} |")
