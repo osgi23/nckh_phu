@@ -70,7 +70,7 @@ Qua ba tập xác nhận độc lập do ba nguồn khác nhau tạo, hiệu ứ
 - vòng 5: clustering-benchmark của người khác;
 - vòng 6: bộ sinh của tôi.
 
-**Hạn chế đã khai báo.** Vòng 6 dùng bộ sinh do tôi viết, nên con số +0.57 của riêng vòng này có thể lạc quan. Con số dựa trên dữ liệu của người khác là vòng 5, khoảng +0.49 trên nhóm không lồi.
+**Hạn chế đã khai báo.** Vòng 6 dùng bộ sinh do tôi viết, nên con số +0.57 của riêng vòng này có thể lạc quan. Con số dựa trên dữ liệu của người khác là vòng 5 (clustering-benchmark): +0.344 trên 27 bộ không lồi, KTC [+0.203, +0.493], 20/7 (bảng `vong5_fresh_ari_v2.md`, dòng ND). (Đính chính: bản đầu của file này ghi "khoảng +0.49"; đó là số của vòng 4, nơi phần lớn bộ không lồi cũng do tôi sinh.)
 
 ## 2. Danh mục PF_DBCV (mục tiêu 2)
 
