@@ -1,5 +1,12 @@
 # Vòng 4: ba hướng sau vòng 3, kết quả
 
+> **Đính chính (2026-12-21), xem `nghiem_thu_v2.md`.** Có một lỗi cài đặt trong đồ thị 7-NN: điểm có từ 7 bản sao trở lên bị cắt khỏi đồ thị.
+> - Lỗi này gây ra ca hỏng ở h2mg_2_30. Chẩn đoán "hai đảo ngoại lai" ở mục 4 bên dưới là **sai**: đó là 10 và 9 bản sao của hai điểm.
+> - Sau khi sửa lỗi và chạy lại (cùng giao thức, cùng seed), HA và HB thành **tốt hơn** (p Holm 0.036), SA và SB thành **không gây hại**. HC không đổi.
+> - Lỗi được phát hiện sau khi xem kết quả, nên kết luận mới không còn thuần là kiểm định đặt trước.
+> - Phần chẩn đoán waves (Ncut của lời giải sai thấp hơn nhãn thật) vẫn đúng.
+> - Văn bản bên dưới giữ nguyên như khi viết, để đối chiếu.
+
 Ngày: 2026-12-17.
 - Khai báo trước: `vong4_khai_bao.md`, commit d35190c, push trước khi chạy.
 - WA, WB, WC chốt ở commit 705eaa5, trước khi chạy tập xác nhận.

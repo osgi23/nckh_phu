@@ -1,5 +1,11 @@
 # Vòng 5: tách thành phần nhỏ (D) và trọng tài DBCV (E), kết quả
 
+> **Đính chính (2026-12-21), xem `nghiem_thu_v2.md`.** Sau khi sửa lỗi đồ thị 7-NN với điểm trùng lặp và chạy lại, mọi kết luận ở đây giữ nguyên (HD, HE tốt hơn; SD, SE không gây hại). Các con số chỉ lệch ở chữ số thứ tư.
+> - Lần "giúp" duy nhất của phần tách thành phần nhỏ (h2mg_2_30) là do chính lỗi đó tạo ra.
+> - Sau khi sửa, trên dữ liệu đã xem, phần này chỉ còn kích hoạt ở ring_outliers, và ở đó nó làm hại.
+> - **Khuyến nghị: bỏ hướng D. Phương pháp đề xuất là A_KMGA**, và kết quả HD chính là kết quả của A_KMGA.
+> - Văn bản bên dưới giữ nguyên như khi viết, để đối chiếu.
+
 Ngày: 2026-12-20.
 - Khai báo trước: `vong5_khai_bao.md`, commit cc990dc, push trước khi chạy.
 - WD = D_1 chốt ở commit 667bb2d, trước khi chạy tập xác nhận.
