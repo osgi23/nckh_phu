@@ -67,3 +67,37 @@ if __name__ == "__main__":
         for rec in pool.imap_unordered(task, v5.items("fresh5"), chunksize=1):
             fh.write(json.dumps(rec)+"\n")
             fh.flush()
+
+
+def consensus_task(item):
+    """KHÁM PHÁ: gộp đồng thuận (evidence accumulation, Fred & Jain 2005) trên
+    danh mục ứng viên rẻ; không cần P0/A_KMGA (KMK7 thay A_KMGA, cùng ARI)."""
+    src, path, order = item
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import squareform
+    from sklearn.cluster import KMeans
+    from sklearn.metrics import adjusted_rand_score
+    from common.kernel_pfcm import self_tuning_affinity, spectral_embedding
+    X, y, k = v5.load(path, order)
+    keep = y > 0
+    pool = candidates(X, k)
+    A = self_tuning_affinity(X, 7, "knn")
+    pool["KMK7"] = KMeans(k, n_init=10, random_state=0).fit_predict(minmax(spectral_embedding(X, k, A=A)))
+    pool["KMX"] = KMeans(k, n_init=10, random_state=0).fit_predict(X)
+    rec = {"dataset": path}
+    sets = {"all": [m for m in pool if m != "DENS"],
+            "graph": ["KMK5", "KMK7", "KMK15", "GEN_0.1", "GEN_0.3", "GEN_0.5",
+                      "GENM_0.1", "GENM_0.3", "GENM_0.5"],
+            "mixed3": ["KMK7", "GEN_0.3", "GMM"]}
+    for name, members in sets.items():
+        C = np.mean([np.equal.outer(pool[m], pool[m]) for m in members], axis=0)
+        D = 1.0-C
+        np.fill_diagonal(D, 0.0)
+        z_avg = fcluster(linkage(squareform(D, checks=False), "average"), k, "maxclust")
+        Y = minmax(spectral_embedding(X, k, A=C-np.diag(np.diag(C))))
+        z_sp = KMeans(k, n_init=10, random_state=0).fit_predict(Y)
+        rec[f"CA_{name}_avg_ari"] = float(adjusted_rand_score(y[keep], z_avg[keep]))
+        rec[f"CA_{name}_spec_ari"] = float(adjusted_rand_score(y[keep], z_sp[keep]))
+    for m in ("KMK7", "KMX"):
+        rec[f"{m}_ari"] = float(adjusted_rand_score(y[keep], pool[m][keep]))
+    return rec
