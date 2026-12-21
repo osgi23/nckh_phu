@@ -1,0 +1,69 @@
+"""KHÁM PHÁ (không phải kiểm định): đo dư địa của một "danh mục lời giải + chọn
+bằng DBCV" trên dữ liệu ĐÃ DÙNG (tập xác nhận vòng 5, seed 1), để quyết định có
+nên làm vòng 6 hay không. Kết quả ở đây không được dùng làm bằng chứng.
+
+Ứng viên mới (rẻ, tất định), thêm vào P0 và A_KMGA đã có trong vong5_fresh_v2:
+  GMM      GaussianMixture hiệp phương sai đầy đủ, n_init=5
+  GEN_g    Genie (Gagolewski et al. 2016), gini_threshold g in {0.1, 0.3, 0.5}
+  GENM_g   Genie trên khoảng cách mutual reachability M=5 (kiểu HDBSCAN*)
+  KMK5/15  k-means trên embedding NJW của đồ thị 5-NN / 15-NN
+  DENS     k-means trên [X, log mật độ kNN chuẩn hóa]
+Usage: explore_vong6_pool.py OUT.jsonl [WORKERS]
+"""
+import json
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import vong5_compare as v5  # noqa: E402
+from compare_methods import minmax  # noqa: E402
+
+
+def candidates(X, k):
+    import genieclust
+    from sklearn.cluster import KMeans
+    from sklearn.mixture import GaussianMixture
+    from common.kernel_pfcm import knn_distances, self_tuning_affinity, spectral_embedding
+    out = {}
+    out["GMM"] = GaussianMixture(k, covariance_type="full", n_init=5, random_state=0).fit_predict(X)
+    for g in (0.1, 0.3, 0.5):
+        out[f"GEN_{g}"] = genieclust.Genie(n_clusters=k, gini_threshold=g).fit_predict(X)
+        out[f"GENM_{g}"] = genieclust.Genie(n_clusters=k, gini_threshold=g, M=5).fit_predict(X)
+    for knn in (5, 15):
+        A = self_tuning_affinity(X, knn, "knn")
+        Y = minmax(spectral_embedding(X, k, A=A))
+        out[f"KMK{knn}"] = KMeans(k, n_init=10, random_state=0).fit_predict(Y)
+    s, _ = knn_distances(X, 7)
+    dens = -np.log(s)
+    dens = (dens-dens.mean())/max(dens.std(), 1e-12)
+    Z = np.c_[X/np.maximum(X.std(axis=0), 1e-12), dens]
+    out["DENS"] = KMeans(k, n_init=10, random_state=0).fit_predict(Z)
+    return out
+
+
+def task(item):
+    src, path, order = item
+    from sklearn.metrics import adjusted_rand_score
+    from common.dbcv import dbcv
+    X, y, k = v5.load(path, order)
+    keep = y > 0
+    rec = {"dataset": path}
+    for name, z in candidates(X, k).items():
+        z = np.asarray(z)
+        rec[f"{name}_ari"] = float(adjusted_rand_score(y[keep], z[keep]))
+        rec[f"{name}_dbcv"] = dbcv(X, z)
+    return rec
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1])
+    workers = int(sys.argv[2]) if len(sys.argv) > 2 else 4
+    with Pool(workers) as pool, out.open("w") as fh:
+        for rec in pool.imap_unordered(task, v5.items("fresh5"), chunksize=1):
+            fh.write(json.dumps(rec)+"\n")
+            fh.flush()
