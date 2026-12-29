@@ -149,3 +149,8 @@ Con số nên trích dẫn cho miền không lồi là **+0.34 (vòng 5)**. Các
 - **Dữ liệu ngoài (không chép vào repo):**
   - clustering-data-v1 (Gagolewski, AGPL), commit 1f18701.
   - clustering-benchmark (Deric), commit fc7aba7.
+
+## Cập nhật sau vòng 6
+
+- So trực tiếp với main: [so_sanh_main_va_phuongtt.md](so_sanh_main_va_phuongtt.md).
+- Vòng 8, bộ chọn học từ bộ dữ liệu khác và giới hạn của mốc 99%: [vong8_ket_qua.md](vong8_ket_qua.md).
