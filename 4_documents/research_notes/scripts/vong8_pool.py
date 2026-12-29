@@ -141,7 +141,7 @@ def load_any(suite, path, order):
 def items(suite):
     if suite == "paper":
         from common.data import dataset_names, load_dataset
-        return [(s, load_dataset(s)[2]["table1_order"]) for s in dataset_names("su_dung")]
+        return [(s, load_dataset(s)[2]["table1_order"], r) for r in range(30) for s in dataset_names("su_dung")]
     if suite == "seen":
         from explore_vong7 import seen_items
         return list(seen_items())
@@ -152,12 +152,13 @@ def items(suite):
 def run(t):
     from sklearn.metrics import adjusted_mutual_info_score, adjusted_rand_score
     from common.metrics import quality
-    suite, path, order = t
+    suite, path, order = t[:3]
+    rep = t[3] if len(t) > 3 else 0
     X, y, k, keep = load_any(suite, path, order)
-    seed = int(np.random.SeedSequence([2026, 8000, order]).generate_state(1)[0])
+    seed = int(np.random.SeedSequence([BASE["seed"], order, rep] if suite == "paper" else [2026, 8000, order]).generate_state(1)[0])
     cand = candidates(X, k, seed)
     feats, ds = features(X, k, cand)
-    rec = {"suite": suite, "dataset": path, "n": len(X), "dim": int(X.shape[1]), "k_": int(k), "seed": seed,
+    rec = {"suite": suite, "dataset": path, "run": rep+1, "n": len(X), "dim": int(X.shape[1]), "k_": int(k), "seed": seed,
            "failed": cand.get("_failed", {}), "ds": ds, "feats": feats, "ari": {}, "ami": {}, "purity": {}}
     for c in feats:
         z = cand[c]
@@ -170,8 +171,8 @@ def run(t):
 def main():
     suite, out = sys.argv[1], Path(sys.argv[2])
     workers = int(sys.argv[3]) if len(sys.argv) > 3 else os.cpu_count()
-    done = {json.loads(l)["dataset"] for l in out.read_text().splitlines()} if out.exists() else set()
-    todo = [(suite, p, o) for p, o in items(suite) if p not in done]
+    done = {(r["dataset"], r.get("run", 1)) for r in map(json.loads, out.read_text().splitlines())} if out.exists() else set()
+    todo = [(suite,)+tuple(t) for t in items(suite) if (t[0], (t[2] if len(t) > 2 else 0)+1) not in done]
     print(len(todo), "tasks", file=sys.stderr, flush=True)
     with Pool(workers) as pool, out.open("a") as fh:
         for rec in pool.imap_unordered(run, todo, chunksize=1):
