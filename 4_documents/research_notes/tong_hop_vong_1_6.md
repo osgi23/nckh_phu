@@ -156,3 +156,4 @@ Con số nên trích dẫn cho miền không lồi là **+0.34 (vòng 5)**. Các
 - Vòng 8, bộ chọn học từ bộ dữ liệu khác và giới hạn của mốc 99%: [vong8_ket_qua.md](vong8_ket_qua.md).
 - Vòng 9, 21 bộ dữ liệu thực mới, hai kiểm định chính không đạt: [vong9_ket_qua.md](vong9_ket_qua.md).
 - Vòng 10, GA với fitness học được, 160 bộ mô phỏng mới, cả ba kiểm định chính đạt nhưng GA không hơn tìm ngẫu nhiên: [vong10_ket_qua.md](vong10_ket_qua.md).
+- Vòng 11, vai trò riêng của GA, 160 bộ mới có đặc trưng nhiễu: GA hơn tìm ngẫu nhiên và leo đồi, chưa hơn sparse k-means và GMM, kém trên bộ của bài báo: [vong11_ket_qua.md](vong11_ket_qua.md).
