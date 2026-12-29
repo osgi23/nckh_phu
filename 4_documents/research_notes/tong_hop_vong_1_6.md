@@ -154,3 +154,4 @@ Con số nên trích dẫn cho miền không lồi là **+0.34 (vòng 5)**. Các
 
 - So trực tiếp với main: [so_sanh_main_va_phuongtt.md](so_sanh_main_va_phuongtt.md).
 - Vòng 8, bộ chọn học từ bộ dữ liệu khác và giới hạn của mốc 99%: [vong8_ket_qua.md](vong8_ket_qua.md).
+- Vòng 9, 21 bộ dữ liệu thực mới, hai kiểm định chính không đạt: [vong9_ket_qua.md](vong9_ket_qua.md).

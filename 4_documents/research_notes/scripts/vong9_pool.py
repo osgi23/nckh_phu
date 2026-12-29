@@ -83,12 +83,14 @@ def items(suite):
         return [t for t in dr.items() if t[0] != "seen"]+[("seen", p, o) for p, o in v8.items("seen")]
     if suite == "paper":
         return [("paper",)+t for t in v8.items("paper")]
+    if suite == "fresh8":
+        return [("fresh8",)+t for t in v8.items("fresh8")]
     from vong9_fresh import items as fi
     return fi()
 
 
 def load(t):
-    if t[0] in ("seen", "paper"):
+    if t[0] in ("seen", "paper", "fresh8"):
         return v8.load_any(*t[:3])
     if t[0] == "fresh9":
         from vong9_fresh import load as fl
