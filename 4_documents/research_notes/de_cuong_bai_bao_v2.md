@@ -1,4 +1,4 @@
-# Dàn ý bài báo (bản 2, sau vòng 12)
+# Dàn ý bài báo (bản 2, cập nhật sau vòng 13)
 
 Thay cho `de_cuong_bai_bao.md` (bản 1, viết trước vòng 1–12). Mỗi số dưới đây đều có tệp nguồn trong
 repo. Chỗ nào là phân tích thêm sau khi thấy kết quả thì ghi rõ **(hậu nghiệm)**.
@@ -6,15 +6,19 @@ repo. Chỗ nào là phân tích thêm sau khi thấy kết quả thì ghi rõ *
 ## 1. Luận điểm
 
 **GA vẫn là trung tâm, nhưng câu hỏi đổi:** không phải *"làm GA mạnh hơn thế nào?"* mà là *"GA
-nên tối ưu cái gì, trong không gian nào, và khi nào phép tiến hoá có ích?"*
+nên tối ưu cái gì, trong không gian nào, và khi nào phép tiến hoá có ích?"* Vòng 13 đã trả lời vế cuối.
 
-> Trong họ GA-PFCM, chất lượng phân cụm bị giới hạn bởi hàm fitness và không gian tìm, không phải bởi
+> Trong họ GA-PFCM, chất lượng phân cụm bị giới hạn bởi hàm fitness và không gian tìm, nhiều hơn là bởi
 > phép tìm. Thay fitness cổ điển bằng fitness học từ dữ liệu mô phỏng, trong một nhiễm sắc thể gộp
 > khoảng cách, không gian phổ và trọng số đặc trưng, cho kết quả tốt hơn rõ trên dữ liệu mô phỏng
-> mới. Với cùng fitness đó, GA chỉ hơn tìm ngẫu nhiên ở một trong ba thí nghiệm.
+> mới. Với cùng fitness đó, GA hơn tìm ngẫu nhiên khi có nhiều đặc trưng nhiễu và không có điểm xuất phát
+> tốt; không có nhiễu thì GA không hơn. Bước phân cụm PFCM tương đương với FCM và gán cứng.
 
-**Tên đề xuất:** *What Should a Genetic Algorithm Optimise in Possibilistic Fuzzy Clustering? A
-Learned Fitness and a Controlled Test of the Search*
+**Tên đề xuất:** *When Does Genetic Search Help Clustering? A Learned Fitness and Controlled Experiments
+Starting from GA-PFCM*
+
+Bỏ "Possibilistic Fuzzy Clustering" khỏi vai trò chính trong tên, theo quy tắc đã khai báo ở vòng 13 (T2). PFCM còn
+trong tên với tư cách điểm xuất phát của nghiên cứu.
 
 **Tạp chí:** giữ *Engineering Science and Technology, an International Journal* (JESTECH) như bản LaTeX
 hiện có. DP-GA-PFCM gốc đăng ở đó, nên đây là nơi hợp lý cho một bài kiểm tra lại và cải tiến nó.
@@ -68,8 +72,8 @@ phát. **Không được nói:** "chúng tôi đề xuất ý tưởng fitness h
 2. **UF-GA-PFCM.** Một nhiễm sắc thể gộp khoảng cách theo từng cụm (LFW), không gian phổ (SP) và trọng số
    từng đặc trưng; fitness đoán ARI *tương đối so với các phân hoạch tham chiếu của cùng bộ dữ liệu* và
    được học lại trên lời giải do GA tạo ra.
-3. **Kiểm định có đối chứng về vai trò của GA** qua ba tập kiểm tra mới, giả thuyết và mã khoá trước khi
-   chạy, báo cáo cả kết quả âm.
+3. **Điều kiện để GA có ích.** Đối chứng tìm ngẫu nhiên và leo đồi qua bốn vòng, giả thuyết và mã khoá trước ở
+   vòng 11–13: lợi thế tăng theo số đặc trưng nhiễu, gần như mất khi có công thức gợi ý. Báo cáo cả kết quả âm.
 4. **Mã, dữ liệu và mô hình fitness công khai**, bản đóng gói tái lập trùng 160/160 bộ.
 
 ## 4. Bằng chứng cho từng đóng góp
@@ -84,6 +88,9 @@ phát. **Không được nói:** "chúng tôi đề xuất ý tưởng fitness h
 | E4 | UF-GA-PFCM hơn LFW, SP, sparse k-means, GMM tied | 0.745 so với 0.395 / 0.552 / 0.533 / 0.451 | **khai báo trước** | vòng 12, H4–H7 |
 | E4b | Vẫn đúng khi lấy 35 họ dữ liệu làm đơn vị | +0.21 đến +0.36, p Holm < 0.001 | hậu nghiệm | `data/ablation/vong12_theo_ho.md` |
 | E5 | GA so với tìm ngẫu nhiên | vòng 10 +0.002; **vòng 11 +0.038 (đạt)**; vòng 12 +0.003 (không đạt) | vòng 11, 12 khai báo trước | vòng 10–12 |
+| E5b | **GA hơn RS khi nhiều nhiễu, không gợi ý**; có gợi ý thì không đạt | +0.077 [+0.055, +0.102], p Holm 6e-8; +0.010 [−0.001, +0.023], p Holm 0.84 | **khai báo trước** | `vong13_ket_qua.md`, P1, P2 |
+| E5c | Lợi thế của GA tăng theo số cột nhiễu; kết quả vòng 11 lặp lại được | +0.062 (30 cột trừ 0 cột); +0.065; p Holm < 1e-6 | **khai báo trước** | như trên, P4, P5 |
+| E7 | Bước PFCM tương đương FCM và gán cứng (±0.02) | −0.000 [−0.014, +0.012]; +0.006 [−0.009, +0.021]; 300 bộ | **khai báo trước** | như trên, T2 |
 | E6 | Phần lớn mức tăng có ngay ở 60 cá thể đầu | 0.704, sau khi tìm 0.745, oracle 0.827 | hậu nghiệm | vòng 12, mục 3 |
 
 E3b và E4b phải được ghi là hậu nghiệm trong bài. E4b trả lời phản biện chắc chắn sẽ gặp: *160 bộ
@@ -108,9 +115,9 @@ phỏng, học lại trên lời giải của GA; 4.3 toán tử GA; 4.4 độ p
 theo bộ, Holm, KTC bootstrap; quy tắc "tốt hơn" cần cả p và KTC; K cho trước; ARI chính, purity phụ.
 
 **6. Results.** 6.1 fitness (E3); 6.2 so với phương pháp cố định (E4), theo nhóm và theo họ; 6.3 GA có
-đóng góp gì (E5, E6); 6.4 bộ của bài báo gốc và dữ liệu thực, **để trong bài chính, không giấu ở phụ lục**.
+đóng góp gì, khi nào (E5, E5b, E5c, E6) và bước phân cụm có cần không (E7); 6.4 bộ của bài báo gốc và dữ liệu thực, **để trong bài chính, không giấu ở phụ lục**.
 
-**7. Discussion.** Khi nào GA có ích; GA tìm ra điểm yếu của fitness; vì sao SP vẫn hơn ở hình xoắn ốc và
+**7. Discussion.** Khi nào GA có ích, gồm cả trần điểm làm yếu kết luận P2; công thức gợi ý vẫn mạnh hơn GA một mình; GA tìm ra điểm yếu của fitness; vì sao SP vẫn hơn ở hình xoắn ốc và
 vòng tròn; độ nhạy từng bộ với sai số làm tròn (25/160 bộ đổi, trung bình không đổi).
 
 **8. Limitations.** Mục 7 bên dưới.
@@ -124,7 +131,7 @@ dùng chung fitness, và báo cáo riêng đóng góp của fitness với đóng
 |---|---|---|
 | Hình 1 | 2×2 fitness × ngân sách (E1), cạnh mức giảm fitness so với ARI của GA/PSO/SCA (E2) | đủ số |
 | Hình 2 | Sơ đồ UF-GA-PFCM: nhiễm sắc thể → giải mã → mô tả → fitness | cần vẽ |
-| Hình 3 | GA − RS và KTC ở ba vòng | đủ số |
+| Hình 3 | **Hình chính:** GA − RS theo số cột nhiễu, có và không có gợi ý, ở ba mức ngân sách (E5b, E5c) | đủ số |
 | Hình 4 | Ví dụ thành công và thất bại (spirals) | cần vẽ |
 | Bảng 1 | Vòng 12: phương pháp × ba nhóm | đủ số |
 | Bảng 2 | Kiểm định chính, theo bộ và theo họ | đủ số |
@@ -132,23 +139,23 @@ dùng chung fitness, và báo cáo riêng đóng góp của fitness với đóng
 
 ## 6. Thí nghiệm còn thiếu
 
-Xếp theo mức nguy hiểm nếu thiếu. T1–T3 nên có trước khi gửi.
+Xếp theo mức nguy hiểm nếu thiếu. **T2 và T3 đã xong ở vòng 13**; T1 nên có trước khi gửi.
 
 | | Câu hỏi của người phản biện | Thí nghiệm |
 |---|---|---|
 | **T1** | *Khác gì TPOT-Clustering, PoAC? Có hơn không?* | Chạy mã công khai của họ trên tập kiểm tra **mới**, cùng K, khai báo trước |
-| **T2** | *Có cần PFCM không?* Vòng 8 bỏ SP và M4 khỏi ứng viên mà kết quả không đổi | Giữ nguyên tất cả, thay bước PFCM bằng k-means và FCM. **Nếu không khác thì phải đổi cả tên bài** |
-| **T3** | *Khi nào GA có ích?* Vòng 11 và 12 mâu thuẫn | Lưới số đặc trưng nhiễu × ngân sách × (có/không 16 công thức gợi ý), GA so với RS |
+| ~~T2~~ | *Có cần PFCM không?* | **Xong:** tương đương FCM và gán cứng (E7) |
+| ~~T3~~ | *Khi nào GA có ích?* | **Xong:** nhiều cột nhiễu, không có gợi ý (E5b, E5c) |
+| T3b | *Điều kiện đó có đúng ngoài cụm gần Gauss của một bộ sinh?* | Lặp lại lưới T3 trên cụm hình học và một bộ sinh khác, có mức khó hơn để tránh trần điểm |
 | T4 | *Học lại trên lời giải GA có tác dụng không?* | So fitness trước và sau khi học lại, trên cùng một tập bảng |
 | T5 | *Kết quả từng bộ có ổn định không?* | Ít nhất 10 hạt giống mỗi bộ (hiện 2) |
 | T6 | *Sparse k-means tự cài có đúng không?* | Đối chiếu với gói R `sparcl` |
 | T7 | *K thực tế không biết trước* | Tuỳ chọn; nếu không làm thì nêu ở Limitations |
 
-T3 quan trọng nhất với một đề tài về GA: nó biến hai kết quả trái chiều thành một phát hiện có điều
-kiện rõ ràng, hoặc cho biết kết quả vòng 11 là may mắn.
-
 ## 7. Giới hạn phải viết trong bài
 
+- **Điều kiện GA có ích mới thấy trên một loại dữ liệu:** cụm gần Gauss, cột nhiễu độc lập, n ≤ 300.
+- **Trần điểm:** khi có gợi ý, RS đã đạt 0.935, nên "không đạt" không có nghĩa là GA vô ích.
 - **Dữ liệu thực:** 27 bộ, UF-GA-PFCM 0.255, k-means 0.268, GMM full 0.289. Không có bằng chứng lợi ích.
 - **Bộ sạch của bài báo:** 0.666, ngang SP (0.662); Iris chỉ 0.45, trong khi LFW 0.82.
 - **LFW bị bất lợi về loại dữ liệu:** 110/160 bộ là cụm hình học. Không viết "LFW kém".
@@ -160,7 +167,7 @@ kiện rõ ràng, hoặc cho biết kết quả vòng 11 là may mắn.
 
 ## 8. Tóm tắt nháp
 
-Chỉ dùng số đã có; sửa sau khi xong T1–T3.
+Chỉ dùng số đã có; sửa sau khi xong T1.
 
 > Genetic algorithms are widely combined with possibilistic fuzzy c-means (PFCM), usually by changing the
 > optimiser while keeping a classical fitness. We ask what limits such methods. In a reproduction of
@@ -170,10 +177,13 @@ Chỉ dùng số đã có; sửa sau khi xong T1–T3.
 > clustering quality without labels of the data being clustered. On 160 simulated data sets from generators
 > not used in training, with hypotheses fixed in advance, UF-GA-PFCM reached a mean adjusted Rand index of
 > 0.745, against 0.552 for its spectral predecessor, 0.533 for sparse k-means and 0.451 for a Gaussian
-> mixture with tied covariance. With the same fitness and budget, however, random search reached 0.742; an
-> advantage of the genetic search appeared in only one of three experiments. On 27 real data sets the method
-> did not improve on k-means. The results suggest that work on evolutionary fuzzy clustering should report a
-> random-search control and separate the contribution of the fitness from that of the search.
+> mixture with tied covariance. Whether the genetic search itself helped depended on the conditions. On 60 further
+> base data sets with 15 to 30 irrelevant features, it beat random search with the same fitness and budget by 0.077
+> (95% CI 0.055 to 0.102); without irrelevant features there was no difference, and with 16 informed starting
+> solutions the gain was 0.010 and not significant. The PFCM step was equivalent to fuzzy
+> c-means and to hard assignment within a margin of 0.02 fixed in advance. On 27 real data sets the method did not improve on k-means. The results suggest that
+> work on evolutionary clustering should report a random-search control and separate the contributions of the fitness,
+> the starting solutions and the search.
 
 ## 9. Tài liệu cần đọc toàn văn
 
