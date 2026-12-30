@@ -4,7 +4,7 @@ import copy
 import numpy as np
 
 
-def sparse_kmeans(X, k, seed=0, grid=(1.2, 1.6, 2.2, 3., 4.2, 6.), B=4):
+def sparse_kmeans(X, k, seed=0, grid=(1.2, 1.6, 2.2, 3., 4.2, 6.), B=4, full=False):
     """Witten & Tibshirani (JASA 2010): L1-bounded column weights, bound chosen by the
     permutation gap statistic. Columns standardised."""
     from vong11_ga import kmeans
@@ -24,15 +24,16 @@ def sparse_kmeans(X, k, seed=0, grid=(1.2, 1.6, 2.2, 3., 4.2, 6.), B=4):
             stop = np.abs(u-w).sum() < 1e-3*np.abs(w).sum(); w, z = u, q
             if stop:
                 break
-        return z, np.log(max(w@a, 1e-12))
+        return z, np.log(max(w@a, 1e-12)), w
     r = np.random.default_rng(seed); G = [s for s in grid if s <= np.sqrt(d)] or [np.sqrt(d)]
     P = [np.column_stack([r.permutation(c) for c in Z.T]) for _ in range(B)]
     best = (-np.inf, None)
     for s in G+([np.sqrt(d)] if G[-1] < np.sqrt(d) else []):
-        z, o = fit(Z, s, r); gap = o-np.mean([fit(p, s, r)[1] for p in P])
+        z, o, w = fit(Z, s, r); gap = o-np.mean([fit(p, s, r)[1] for p in P])
         if gap > best[0]:
-            best = (gap, z)
-    return np.unique(best[1], return_inverse=True)[1]
+            best = (gap, z, w)
+    z = np.unique(best[1], return_inverse=True)[1]
+    return (z, best[2]) if full else z
 
 
 def baselines(X, k, seed=0):

@@ -149,9 +149,9 @@ class Search:
         return G, L
 
 
-def search(P, loss, kind, r, budget):
+def search(P, loss, kind, r, budget, cls=None):
     """All kinds share the REF starting chromosomes and the total budget."""
-    S = Search(P, loss, r)
+    S = (cls or Search)(P, loss, r)
     if kind == "RS":
         S.evaluate(r.random((budget-REF, P.L)))
     elif kind == "GA0":                                    # the project's own operator, unchanged
