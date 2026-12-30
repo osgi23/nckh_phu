@@ -2,7 +2,10 @@
 import numpy as np
 from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score, silhouette_score
 from common.density_peak import density_peak_centers
-from common.numerics import pfcm_step, final_state, squared_distance, solve_pfcm, memberships
+from common.numerics import (
+    pfcm_step, pfcm_step_lfw, final_state, squared_distance,
+    metric_squared_distance, solve_pfcm, memberships,
+)
 
 # Internal cluster-validity fitness. These read the hard partition, not the
 # fuzzy objective, so a chromosome cannot lower its score by moving w or by
@@ -73,6 +76,7 @@ class PFCMSearch:
         # fitness must stay on the CPU path or the two would disagree silently.
         # The same holds for the collapse options and multi-step horizon.
         gpu_ok = (cfg.get("use_gpu", True)
+                  and cfg.get("metric_mode", "euclidean") == "euclidean"
                   and cfg["fitness"] not in ("ch", "db", "silhouette")
                   and float(cfg.get("collapse_penalty", 0.0)) <= 0.0
                   and not cfg.get("collapse_repair", False)
@@ -141,21 +145,43 @@ class PFCMSearch:
             horizon = max(int(self.cfg.get("fitness_horizon", 1)), 1)
             fixed = self.cfg["gamma_refresh"] == "fixed"
             rule = self.cfg.get("hard_labels", "membership")
-            new, gamma = pfcm_step(self.X, centers, params)
-            for _ in range(horizon-1):
-                new, gamma = pfcm_step(self.X, new, params, gamma if fixed else None)
-            d2 = squared_distance(self.X, new)
-            u, t, objective, _ = final_state(self.X, new, params, gamma if fixed else None)
+            metric_mode = self.cfg.get("metric_mode", "euclidean")
+            cov_reg = float(self.cfg.get("cov_reg", 0.15))
+            max_cond = float(self.cfg.get("max_cond", 50.0))
+            if metric_mode == "diag_mahalanobis":
+                mw = np.ones((self.k, self.d), dtype=np.float64)
+                new, gamma, mw = pfcm_step_lfw(
+                    self.X, centers, params, metric_weights=mw,
+                    cov_reg=cov_reg, max_cond=max_cond)
+                for _ in range(horizon-1):
+                    new, gamma, mw = pfcm_step_lfw(
+                        self.X, new, params, gamma if fixed else None,
+                        metric_weights=mw, cov_reg=cov_reg, max_cond=max_cond)
+                d2 = metric_squared_distance(self.X, new, mw)
+                u, t, objective, _ = final_state(
+                    self.X, new, params, gamma if fixed else None, metric_weights=mw)
+            else:
+                mw = None
+                new, gamma = pfcm_step(self.X, centers, params)
+                for _ in range(horizon-1):
+                    new, gamma = pfcm_step(self.X, new, params, gamma if fixed else None)
+                d2 = squared_distance(self.X, new)
+                u, t, objective, _ = final_state(self.X, new, params, gamma if fixed else None)
             if self.cfg.get("collapse_repair", False):
                 new, repaired = repair_collapsed(self.X, new, d2, self.k,
                                                  hard_labels(d2, t, rule))
                 if repaired:
                     # Same dynamics as unrepaired genes: full horizon, same gamma rule.
                     for _ in range(horizon):
-                        new, gamma = pfcm_step(self.X, new, params, gamma if fixed else None)
-                    d2 = squared_distance(self.X, new)
+                        if metric_mode == "diag_mahalanobis":
+                            new, gamma, mw = pfcm_step_lfw(
+                                self.X, new, params, gamma if fixed else None,
+                                metric_weights=mw, cov_reg=cov_reg, max_cond=max_cond)
+                        else:
+                            new, gamma = pfcm_step(self.X, new, params, gamma if fixed else None)
+                    d2 = metric_squared_distance(self.X, new, mw)
                     u, t, objective, _ = final_state(
-                        self.X, new, params, gamma if fixed else None)
+                        self.X, new, params, gamma if fixed else None, metric_weights=mw)
             kind = self.cfg["fitness"]
             if kind == "fcm":
                 scores[i] = (u**params["w"]*d2).sum()  # literal Eq.(6)
@@ -237,7 +263,9 @@ def fit_meta(X, k, rng, cfg, optimizer):
     guard_rounds = 0
     if cfg.get("final_collapse_guard", False):
         for _ in range(int(cfg.get("final_guard_max_rounds", 3))):
-            d2 = squared_distance(X, result.centers)
+            mw_final = (np.asarray(result.diagnostics["metric_weights"], dtype=np.float64)
+                        if "metric_weights" in result.diagnostics else None)
+            d2 = metric_squared_distance(X, result.centers, mw_final)
             fixed, repaired = repair_collapsed(X, result.centers, d2, k,
                                                result.labels(cfg["hard_labels"]))
             if not repaired:

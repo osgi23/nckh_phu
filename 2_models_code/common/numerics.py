@@ -24,6 +24,40 @@ class ClusterResult:
 def squared_distance(X, centers):
     return cdist(X, centers, metric="sqeuclidean")
 
+def metric_squared_distance(X, centers, metric_weights=None):
+    """Squared distance under optional per-cluster diagonal metric A (k, d)."""
+    if metric_weights is None:
+        return squared_distance(X, centers)
+    n = len(X)
+    k = len(centers)
+    d2 = np.empty((n, k), dtype=np.float64)
+    for j in range(k):
+        diff = X - centers[j]
+        d2[:, j] = (diff * diff) @ metric_weights[j]
+    return np.maximum(d2, 0.0)
+
+def update_diag_metric(X, centers, weights, cov_reg=0.15, max_cond=50.0):
+    """Regularized per-cluster diagonal Mahalanobis weights A_kj (prod_j A_kj = 1).
+
+    Uses PFCM weights W_ik = a*u_ik^w + b*t_ik^eta so outliers (low t_ik) do
+    not inflate cluster variances. cov_reg in [0, 1] shrinks toward isotropic
+    variance (cov_reg = 1.0 recovers exact Euclidean distance A_kj = 1).
+    """
+    k, d = centers.shape
+    if d <= 1 or cov_reg >= 1.0:
+        return np.ones((k, d), dtype=np.float64)
+    w_sum = np.maximum(weights.sum(axis=0), EPS)
+    var = np.empty((k, d), dtype=np.float64)
+    for j in range(k):
+        diff = X - centers[j]
+        var[j] = (weights[:, j] @ (diff * diff)) / w_sum[j]
+    iso = np.maximum(var.mean(axis=1, keepdims=True), 1e-8)
+    var_reg = (1.0 - cov_reg) * var + cov_reg * iso
+    vmax = np.maximum(var_reg.max(axis=1, keepdims=True), 1e-8)
+    var_reg = np.maximum(var_reg, vmax / max_cond)
+    det_root = np.exp(np.mean(np.log(var_reg), axis=1, keepdims=True))
+    return det_root / var_reg
+
 def memberships(d2, w):
     if not np.isfinite(w) or w <= 1:
         raise ValueError("w must be finite and > 1.")
@@ -56,12 +90,12 @@ def weighted_centers(X, weights, old):
     centers[total <= EPS] = old[total <= EPS]
     return centers
 
-def pfcm_step(X, centers, params, gamma=None):
+def pfcm_step(X, centers, params, gamma=None, metric_weights=None):
     """One inner iteration: U,T from current V -> update V once."""
     a, b, w, eta = (params[q] for q in ("a", "b", "w", "eta"))
     if a <= 0 or b <= 0 or w <= 1 or eta <= 1:
         raise ValueError("Invalid PFCM parameters.")
-    d2 = squared_distance(X, centers)
+    d2 = metric_squared_distance(X, centers, metric_weights)
     u = memberships(d2, w)
     if gamma is None:
         gamma = gamma_values(u, d2, w, params["gamma_scale"])
@@ -69,8 +103,24 @@ def pfcm_step(X, centers, params, gamma=None):
     new = weighted_centers(X, a*u**w + b*t**eta, centers)
     return new, gamma
 
-def final_state(X, centers, params, gamma=None):
-    d2 = squared_distance(X, centers)
+def pfcm_step_lfw(X, centers, params, gamma=None, metric_weights=None,
+                  cov_reg=0.15, max_cond=50.0):
+    """One LFW-PFCM iteration: update centers and per-cluster diagonal metric."""
+    a, b, w, eta = (params[q] for q in ("a", "b", "w", "eta"))
+    if a <= 0 or b <= 0 or w <= 1 or eta <= 1:
+        raise ValueError("Invalid PFCM parameters.")
+    d2 = metric_squared_distance(X, centers, metric_weights)
+    u = memberships(d2, w)
+    if gamma is None:
+        gamma = gamma_values(u, d2, w, params["gamma_scale"])
+    t = typicalities(d2, gamma, b, eta)
+    weights = a*u**w + b*t**eta
+    new = weighted_centers(X, weights, centers)
+    new_mw = update_diag_metric(X, new, weights, cov_reg=cov_reg, max_cond=max_cond)
+    return new, gamma, new_mw
+
+def final_state(X, centers, params, gamma=None, metric_weights=None):
+    d2 = metric_squared_distance(X, centers, metric_weights)
     u = memberships(d2, params["w"])
     if gamma is None:
         gamma = gamma_values(u, d2, params["w"], params["gamma_scale"])
@@ -120,30 +170,49 @@ def solve_pfcm(X, centers, cfg):
         raise ValueError("Finite PFCM parameters and gamma_scale > 0 required.")
     if cfg["max_iter"] < 1 or not np.isfinite(cfg["tol"]) or cfg["tol"] < 0:
         raise ValueError("max_iter >= 1 and finite tol >= 0 required.")
+    metric_mode = cfg.get("metric_mode", "euclidean")
+    if metric_mode not in ("euclidean", "diag_mahalanobis"):
+        raise ValueError("metric_mode: euclidean or diag_mahalanobis.")
+    cov_reg = float(cfg.get("cov_reg", 0.15))
+    max_cond = float(cfg.get("max_cond", 50.0))
+    if not (0.0 <= cov_reg <= 1.0) or not np.isfinite(max_cond) or max_cond < 1.0:
+        raise ValueError("cov_reg in [0, 1] and max_cond >= 1 required.")
     criterion = cfg.get("stop_criterion", "objective")
     mode = cfg.get("stop_mode", "absolute")
     centers = centers.copy()
-    _, _, previous, initial_gamma = final_state(X, centers, params)
+    mw = np.ones_like(centers, dtype=np.float64) if metric_mode == "diag_mahalanobis" else None
+    _, _, previous, initial_gamma = final_state(X, centers, params, metric_weights=mw)
     gamma = initial_gamma if cfg["gamma_refresh"] == "fixed" else None
     trace = []
     for iteration in range(1, cfg["max_iter"]+1):
         if cfg["gamma_refresh"] == "each_step":
             gamma = None
-        new, gamma = pfcm_step(X, centers, params, gamma)
+        if metric_mode == "diag_mahalanobis":
+            new, gamma, mw = pfcm_step_lfw(
+                X, centers, params, gamma, metric_weights=mw,
+                cov_reg=cov_reg, max_cond=max_cond)
+        else:
+            new, gamma = pfcm_step(X, centers, params, gamma)
         shift = float(np.max(np.abs(new-centers)))
         centers = new
         u, t, objective, final_gamma = final_state(
-            X, centers, params, gamma if cfg["gamma_refresh"] == "fixed" else None)
+            X, centers, params, gamma if cfg["gamma_refresh"] == "fixed" else None,
+            metric_weights=mw)
         measure, delta = stopping_measure(previous, objective, shift, criterion, mode)
         trace.append({"iteration": iteration, "objective": objective, "center_shift": shift,
                       "objective_change": delta, "stopping_measure": measure})
         if measure <= cfg["tol"]:
             break
         previous = objective
-    return ClusterResult(centers, u, t, objective, iteration, params, trace,
-                         {"converged": measure <= cfg["tol"], "gamma": final_gamma.tolist(),
-                          "stop_criterion": criterion, "stop_mode": mode,
-                          "stop_reason": "tolerance" if measure <= cfg["tol"] else "max_iter"})
+    diag = {"converged": measure <= cfg["tol"], "gamma": final_gamma.tolist(),
+            "stop_criterion": criterion, "stop_mode": mode,
+            "stop_reason": "tolerance" if measure <= cfg["tol"] else "max_iter",
+            "metric_mode": metric_mode}
+    if metric_mode == "diag_mahalanobis":
+        diag["cov_reg"] = cov_reg
+        diag["max_cond"] = max_cond
+        diag["metric_weights"] = mw.tolist()
+    return ClusterResult(centers, u, t, objective, iteration, params, trace, diag)
 
 def random_partition_centers(X, k, rng, w):
     """Unspecified baseline initialization: normalized random membership."""
