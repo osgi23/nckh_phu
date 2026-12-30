@@ -76,7 +76,8 @@ def density_peak_centers(X, k, cfg):
     chosen = candidates[:k]
     if len(chosen) < k:
         raise ValueError("k exceeds the number of distinct feature vectors.")
-    selection = cfg.get("center_selection", "topk")
+    legacy_diversity = bool(cfg.get("diversity_dpc", False)) and "center_selection" not in cfg
+    selection = cfg.get("center_selection", "dispersion" if legacy_diversity else "topk")
     if selection not in ("topk", "dispersion"):
         raise ValueError("center_selection: topk or dispersion.")
     if selection == "dispersion" and k > 1:
@@ -86,7 +87,7 @@ def density_peak_centers(X, k, cfg):
         # the main branch's own write-up states: phi is then only an exclusion
         # zone of radius dc. Uncapped (main's code) also rewards far points,
         # i.e. outliers, on top of delta already doing so.
-        cap = bool(cfg.get("dispersion_cap", True))
+        cap = bool(cfg.get("dispersion_cap", not legacy_diversity))
         chosen = [int(np.argmax(score))]
         nearest_chosen = cdist(X, X[chosen]).ravel()
         for _ in range(1, k):

@@ -84,6 +84,8 @@ class DispersionSelection(unittest.TestCase):
             X, 2, dict(BASE, center_selection="dispersion", dispersion_cap=True))
         self.assertLess(np.linalg.norm(uncapped[1]-[1.6, 0.0]), 0.1)
         self.assertLess(np.linalg.norm(capped[1]-[0.6, 0.6]), 0.15)
+        legacy, _ = density_peak_centers(X, 2, dict(BASE, diversity_dpc=True))
+        np.testing.assert_array_equal(legacy, uncapped)
 
     def test_capped_dispersion_is_topk_outside_exclusion_zone_on_separated_data(self):
         X = blobs()

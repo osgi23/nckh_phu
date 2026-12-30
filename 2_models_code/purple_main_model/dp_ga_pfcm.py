@@ -26,10 +26,11 @@ def genetic_algorithm(problem, initial, rng, cfg):
         children = parents.copy()
         for j in range(0, size-1, 2):
             if rng.random() < cfg["crossover_rate"]:
-                r = rng.random()  # one coefficient for a pair of chromosomes
+                r = rng.random()  # Eq.(14)-(15)
                 children[j] = r*parents[j]+(1-r)*parents[j+1]
                 children[j+1] = r*parents[j+1]+(1-r)*parents[j]
-        # Sec.2.3: mutate one randomly selected gene per selected chromosome.
+        # Sec.2.3 & Eq.(16): mutate one randomly selected gene per selected chromosome.
+        # [CHÚ THÍCH BỔ SUNG]: Eq.(16) quy định k thuộc {4, 5, ..., 20}.
         for i in range(size):
             if rng.random() < cfg["mutation_rate"]:
                 j = int(rng.integers(width))

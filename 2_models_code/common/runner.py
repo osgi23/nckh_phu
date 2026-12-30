@@ -89,6 +89,14 @@ def validate_config(cfg):
         raise ValueError("separation_mode: absolute or relative.")
     if cfg.get("selection","inverse") not in ("inverse","linear"):
         raise ValueError("selection: inverse or linear.")
+    if cfg.get("metric_mode","euclidean") not in ("euclidean","diag_mahalanobis"):
+        raise ValueError("metric_mode: euclidean or diag_mahalanobis.")
+    cr=cfg.get("cov_reg",0.15)
+    if isinstance(cr,bool) or not isinstance(cr,(int,float)) or not np.isfinite(cr) or not 0.0<=cr<=1.0:
+        raise ValueError("cov_reg must be a finite number in [0,1].")
+    mc=cfg.get("max_cond",50.0)
+    if isinstance(mc,bool) or not isinstance(mc,(int,float)) or not np.isfinite(mc) or mc<1.0:
+        raise ValueError("max_cond must be a finite number >= 1.")
     for key in ("separation_regularizer","degenerate_penalty","min_center_distance"):
         v=cfg.get(key,0.0)
         if isinstance(v,bool) or not isinstance(v,(int,float)) or not np.isfinite(v) or v<0:
