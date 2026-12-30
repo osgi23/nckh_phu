@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
-from common.registry import METHODS, fit_method
+from common.registry import METHODS, OPT_IN, fit_method
 from common.reporting import aggregate, write_csv, print_summary
 from common.runner import validate_config
 from gaussian_data import make_study, make_replicate, seed_for, score_fit
@@ -122,7 +122,8 @@ def main():
     parser.add_argument("--datasets-per-balance", type=int, default=3)
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
-    parser.add_argument("--methods", nargs="+", choices=AVAILABLE, default=AVAILABLE)
+    parser.add_argument("--methods", nargs="+", choices=AVAILABLE,
+                        default=[name for name in AVAILABLE if name not in OPT_IN])
     parser.add_argument("--config", type=Path, default=ROOT/"configs/corrected_reference.json")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--quick", action="store_true", help="One dataset per balance, two restarts, population=8, generations=5; smoke only.")

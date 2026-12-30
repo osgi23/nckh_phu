@@ -11,6 +11,7 @@ Mở [FILE_GROUPS.html](FILE_GROUPS.html) để xem **từng file được đán
 | 🔵 Xanh | blue_baselines/ | K-means, FCM, PFCM, DP-FCM, DP-PFCM; run.py in chất lượng giai đoạn 1. |
 | 🟠 Cam | orange_comparisons/ | DP-PSO-PFCM, DP-SCA-PFCM, DP-FBI-PFCM; run.py so sánh giai đoạn 2 với DP-PFCM và DP-GA-PFCM. |
 | 🟣 Tím | purple_main_model/dp_ga_pfcm.py | Mô hình chính của bài: DPC → GA → PFCM; run.py chạy riêng. |
+| 🟣 Tím | purple_main_model/sp_dp_ga_pfcm.py, uf_ga_pfcm.py | Hai phương pháp đề xuất thêm; xem [purple_main_model/README.md](purple_main_model/README.md). UF-GA-PFCM chỉ chạy khi gọi tên bằng --methods. |
 | 🟣 Tím | run_compare_all.py | Chạy và so sánh cả ba nhóm. |
 
 **Đã triển khai 9/11 phương pháp duy nhất trong hai giai đoạn.** ga_ifwcom.py và sca_fpcom.py hiện là giao diện báo thiếu nguồn, chưa có thuật toán. Số tham khảo A6/A7 lấy nguyên Table 11–13, luôn tách khỏi kết quả chạy và không tham gia ranks/kiểm định thực tế. --require-all sẽ dừng nếu cần đủ cả 11. Đây là code tái tạo có giả định, chưa xác nhận khớp code gốc.

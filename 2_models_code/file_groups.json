@@ -1,5 +1,11 @@
 [
   {
+    "file": "blue_baselines/README.md",
+    "group": "blue_baselines",
+    "color": "#2563eb",
+    "description": "Hướng dẫn nhóm"
+  },
+  {
     "file": "blue_baselines/__init__.py",
     "group": "blue_baselines",
     "color": "#2563eb",
@@ -36,16 +42,16 @@
     "description": "Mô hình đã triển khai"
   },
   {
-    "file": "blue_baselines/README.md",
-    "group": "blue_baselines",
-    "color": "#2563eb",
-    "description": "Hướng dẫn nhóm"
-  },
-  {
     "file": "blue_baselines/run.py",
     "group": "blue_baselines",
     "color": "#2563eb",
     "description": "Lệnh chạy và in chất lượng"
+  },
+  {
+    "file": "orange_comparisons/README.md",
+    "group": "orange_comparisons",
+    "color": "#c2410c",
+    "description": "Hướng dẫn nhóm"
   },
   {
     "file": "orange_comparisons/__init__.py",
@@ -78,12 +84,6 @@
     "description": "CHƯA TRIỂN KHAI — thiếu công thức đầy đủ từ bài tham khảo"
   },
   {
-    "file": "orange_comparisons/README.md",
-    "group": "orange_comparisons",
-    "color": "#c2410c",
-    "description": "Hướng dẫn nhóm"
-  },
-  {
     "file": "orange_comparisons/run.py",
     "group": "orange_comparisons",
     "color": "#c2410c",
@@ -94,6 +94,12 @@
     "group": "orange_comparisons",
     "color": "#c2410c",
     "description": "CHƯA TRIỂN KHAI — thiếu công thức đầy đủ từ bài tham khảo"
+  },
+  {
+    "file": "purple_main_model/README.md",
+    "group": "purple_main_model",
+    "color": "#9333ea",
+    "description": "Hướng dẫn nhóm"
   },
   {
     "file": "purple_main_model/__init__.py",
@@ -108,19 +114,31 @@
     "description": "Mô hình đã triển khai"
   },
   {
-    "file": "purple_main_model/README.md",
-    "group": "purple_main_model",
-    "color": "#9333ea",
-    "description": "Hướng dẫn nhóm"
-  },
-  {
     "file": "purple_main_model/run.py",
     "group": "purple_main_model",
     "color": "#9333ea",
     "description": "Lệnh chạy và in chất lượng"
   },
   {
+    "file": "purple_main_model/sp_dp_ga_pfcm.py",
+    "group": "purple_main_model",
+    "color": "#9333ea",
+    "description": "Mô hình đã triển khai"
+  },
+  {
+    "file": "purple_main_model/uf_ga_pfcm.py",
+    "group": "purple_main_model",
+    "color": "#9333ea",
+    "description": "Mô hình đã triển khai"
+  },
+  {
     "file": "common/__init__.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "common"
+  },
+  {
+    "file": "common/consensus.py",
     "group": "shared",
     "color": "#64748b",
     "description": "common"
@@ -132,7 +150,25 @@
     "description": "common"
   },
   {
+    "file": "common/dbcv.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "common"
+  },
+  {
     "file": "common/density_peak.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "common"
+  },
+  {
+    "file": "common/gpu_evaluator.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "common"
+  },
+  {
+    "file": "common/kernel_pfcm.py",
     "group": "shared",
     "color": "#64748b",
     "description": "common"
@@ -151,6 +187,12 @@
   },
   {
     "file": "common/numerics.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "common"
+  },
+  {
+    "file": "common/packed_forest.py",
     "group": "shared",
     "color": "#64748b",
     "description": "common"
@@ -180,7 +222,49 @@
     "description": "common"
   },
   {
+    "file": "common/visual_results.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "common"
+  },
+  {
+    "file": "configs/corrected_reference.json",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "configs"
+  },
+  {
+    "file": "configs/improved_h1_h2.json",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "configs"
+  },
+  {
+    "file": "configs/lfw_sd_mga_pfcm.json",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "configs"
+  },
+  {
+    "file": "configs/main_sd_mga_pfcm.json",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "configs"
+  },
+  {
+    "file": "configs/paper_reproduced_optimal.json",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "configs"
+  },
+  {
     "file": "configs/paper_table5.json",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "configs"
+  },
+  {
+    "file": "configs/proposed_sd_mga_pfcm.json",
     "group": "shared",
     "color": "#64748b",
     "description": "configs"
@@ -204,6 +288,12 @@
     "description": "configs"
   },
   {
+    "file": "configs/uf_ga_pfcm.json",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "configs"
+  },
+  {
     "file": "reference/extract_tables.py",
     "group": "shared",
     "color": "#64748b",
@@ -216,13 +306,85 @@
     "description": "reference"
   },
   {
+    "file": "tests/test_afnkga.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
+    "file": "tests/test_anchor_init.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
+    "file": "tests/test_collapse_fallback.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
+    "file": "tests/test_dbcv.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
+    "file": "tests/test_gaussian_protocol.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
+    "file": "tests/test_gpu_acceleration.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
+    "file": "tests/test_kernel_pfcm.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
+    "file": "tests/test_lfw_pfcm.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
+    "file": "tests/test_ported_flags.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
     "file": "tests/test_reproduction.py",
     "group": "shared",
     "color": "#64748b",
     "description": "tests"
   },
   {
+    "file": "tests/test_sp_dp_ga_pfcm.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
+    "file": "tests/test_uf_ga_pfcm.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tests"
+  },
+  {
     "file": "tools/build_file_index.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tools"
+  },
+  {
+    "file": "tools/build_uf_fitness.py",
     "group": "shared",
     "color": "#64748b",
     "description": "tools"
@@ -241,6 +403,12 @@
   },
   {
     "file": "tools/verify_artifacts.py",
+    "group": "shared",
+    "color": "#64748b",
+    "description": "tools"
+  },
+  {
+    "file": "tools/verify_gaussian_artifacts.py",
     "group": "shared",
     "color": "#64748b",
     "description": "tools"

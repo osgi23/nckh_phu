@@ -16,7 +16,7 @@ a{color:inherit}small{color:#596579}code{background:#edf1f7;padding:4px}h2{margi
 .notice{border-left:5px solid #9333ea;padding:18px;background:#faf5ff}</style><main>
 <h1>Code tái tạo DP-GA-PFCM</h1><p>Chọn file trong nhóm màu để mở nội dung.
 Màu xanh/cam/tím thống nhất với lệnh chạy và bảng kết quả.</p>
-<p class="notice"><b>9 phương pháp chạy được.</b> GA-IFWCOM và SCA-FPCOM chưa triển khai,
+<p class="notice"><b>9 phương pháp của bài báo và 2 phương pháp đề xuất thêm (SP-DP-GA-PFCM, UF-GA-PFCM) chạy được.</b> GA-IFWCOM và SCA-FPCOM chưa triển khai,
 hai file chỉ báo thiếu nguồn. Không dùng số công bố của chúng làm kết quả chạy.</p>''']
 inventory=[]
 for folder,label,color in GROUPS:

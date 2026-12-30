@@ -116,6 +116,13 @@ def validate_config(cfg):
         value=cfg.get(key)
         if value is not None and (isinstance(value,bool) or not isinstance(value,int) or value<1):
             raise ValueError(f"{key} must be a positive integer.")
+    uf=cfg.get("uf_evaluations",300)
+    if isinstance(uf,bool) or not isinstance(uf,int) or uf<80 or uf%20:
+        raise ValueError("uf_evaluations must be 80, 100, 120, ...")
+    if cfg.get("uf_search","ga") not in ("ga","random"):
+        raise ValueError("uf_search: ga or random.")
+    if not isinstance(cfg.get("uf_fitness_model","x"),str):
+        raise ValueError("uf_fitness_model must be a path.")
     if cfg["k_policy"] not in ("paper","observed"):
         raise ValueError("k_policy: paper or observed.")
     if cfg["hard_labels"] not in ("membership","typicality"):

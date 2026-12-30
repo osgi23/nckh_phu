@@ -13,12 +13,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from threadpoolctl import threadpool_info
 from common.data import dataset_names
-from common.registry import METHODS
+from common.registry import METHODS, OPT_IN
 from common.reporting import aggregate, paper_differences, report_html, write_csv, print_summary
 from common.statistics import METRICS, tests
 
 ROOT=Path(__file__).resolve().parent
-AVAILABLE=[name for name,(_,_,available) in METHODS.items() if available]
+AVAILABLE=[name for name,(_,_,available) in METHODS.items() if available and name not in OPT_IN]
 UNAVAILABLE=[name for name,(_,_,available) in METHODS.items() if not available]
 
 def load_csv(path):

@@ -101,4 +101,27 @@ sparse k-means, GMM trên 160 bộ mô phỏng mới."*
 
 Không được viết: GA là phép tìm tốt hơn; hiệu quả trên dữ liệu thực; tiến gần 99%.
 
-UF-GA-PFCM vẫn là script nghiên cứu, chưa đưa vào `2_models_code`.
+## 6. Đưa vào `2_models_code`
+
+Phương pháp chạy được với tên `UF-GA-PFCM` (`purple_main_model/uf_ga_pfcm.py`, cấu hình
+`configs/uf_ga_pfcm.json`, mô hình fitness `models/uf_fitness.npz`, 37.5 MB). Fitness giữ đủ 200 cây của
+bản đã kiểm định, lưu bằng mảng thuần nên không phụ thuộc phiên bản scikit-learn.
+
+**Kiểm tra tái lập** (`scripts/vong12_goi_lai.py`): chạy lại cả 160 bộ × 2 hạt giống bằng bản đóng
+gói, **160/160 bộ trùng tuyệt đối** với số ở mục trên (0.7447). Đây là kiểm tra code, không phải bằng
+chứng mới về chất lượng.
+
+**Độ nhạy với sai số làm tròn.** Khi viết `fit()`, một dòng lọc cột làm dữ liệu đổi cách xếp trong bộ
+nhớ (theo cột thay vì theo hàng). Giá trị không đổi, chỉ sai số làm tròn cỡ 1e-16 đổi, nhưng:
+
+- 25/160 bộ cho ARI khác đi, 7 bộ lệch quá 0.05, lớn nhất 0.28 (`geon/13`);
+- trung bình 160 bộ gần như không đổi: 0.7450 so với 0.7447.
+
+Vậy kết luận trên trung bình vẫn vững, nhưng **không nên đọc điểm của từng bộ riêng lẻ như một con số
+chắc chắn**. Bài báo nên báo cáo nhiều hạt giống cho mỗi bộ. `fit()` giờ luôn chuẩn hoá về một cách
+xếp, và có test cho việc này. Số của lượt chạy lệch: `data/ablation/vong12_goi_lai_xep_cot.jsonl`.
+
+**Lỗi có sẵn được sửa cùng lúc.** SP-DP-GA-PFCM trả tâm cụm trong không gian nhúng, làm hỏng bước vẽ
+hình của `run_compare_all.py` khi số cụm khác số đặc trưng, và làm sai `center_rmse` trong
+`run_gaussian_outliers.py` (script này còn dừng vì bảng màu thiếu SP). Hai phương pháp giờ trả tâm trong không
+gian dữ liệu; nhãn và ARI không đổi.

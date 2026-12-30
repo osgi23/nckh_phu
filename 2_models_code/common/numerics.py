@@ -129,6 +129,16 @@ def final_state(X, centers, params, gamma=None, metric_weights=None):
     objective += (gamma * ((1-t)**params["eta"]).sum(axis=0)).sum()
     return u, t, float(objective), gamma
 
+def report_data_centers(result, X):
+    """For a method that clusters a transformed space: give the centres as PFCM
+    weighted means of the rows of X, which figures and centre errors expect. The
+    centres used by the method move to diagnostics["search_space_centers"]."""
+    p = result.params
+    W = p["a"]*result.membership**p["w"] + p["b"]*result.typicality**p["eta"]
+    result.diagnostics["search_space_centers"] = result.centers.tolist()
+    result.centers = (W.T@X)/np.maximum(W.sum(axis=0), EPS)[:, None]
+    return result
+
 def stopping_measure(previous, current, shift, criterion, mode):
     if criterion not in ("objective", "centers") or mode not in ("absolute", "relative"):
         raise ValueError("Invalid stopping criterion/mode.")

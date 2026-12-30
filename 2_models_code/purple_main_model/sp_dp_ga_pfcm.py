@@ -8,13 +8,15 @@
    (n_init=10, random_state=0) instead of density peaks.
 4. Label-free safety net: if the final partition has fewer than k clusters,
    PFCM evaluated at the k-means anchors is returned instead.
-Centres, memberships and typicalities of the result live in the embedding;
-labels index the rows of X. Config keys: "knn" (default 7); anchor_init and
+Memberships and typicalities come from the embedding. Centres are reported in
+the space of X (weighted means); those of the embedding are in
+diagnostics["search_space_centers"]. Config keys: "knn" (default 7); anchor_init and
 collapse_fallback are forced by this method.
 """
 import numpy as np
 
 from common.kernel_pfcm import self_tuning_affinity, spectral_embedding
+from common.numerics import report_data_centers
 from purple_main_model.dp_ga_pfcm import fit as fit_dp_ga_pfcm
 
 
@@ -26,7 +28,8 @@ def embed(X, k, knn=7):
 
 
 def fit(X, k, rng, cfg):
-    Y = embed(np.asarray(X, float), k, int(cfg.get("knn", 7)))
+    X = np.asarray(X, float)
+    Y = embed(X, k, int(cfg.get("knn", 7)))
     result = fit_dp_ga_pfcm(Y, k, rng, dict(cfg, anchor_init="kmeans", collapse_fallback=True))
     result.diagnostics["spectral_knn"] = int(cfg.get("knn", 7))
-    return result
+    return report_data_centers(result, X)
