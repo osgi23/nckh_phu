@@ -59,8 +59,9 @@ Chênh lệch +0.42 quá lớn nên tôi nghi ngờ cách chạy của mình tr�
 
 - **Không so được ở bài toán họ thiết kế.** PoAC và TPOT-Clustering tự tìm số cụm; ta cần K. Không viết "tốt hơn PoAC" mà
   không kèm "khi K cho trước".
-- **Dữ liệu đưa vào đã co về [0, 1]** cho mọi phương pháp. Điều này có thể ảnh hưởng tới DBSCAN và VarianceThreshold của họ.
-  Đang chạy kiểm tra trên 50 bộ với dữ liệu chuẩn hoá.
+- **Dữ liệu đưa vào đã co về [0, 1]** cho mọi phương pháp. Đã kiểm tra trên 50 bộ (cứ 4 lấy 1): chuyển sang chuẩn hoá z **không**
+  giúp họ. PoAC 0.378 thành 0.357 (−0.021 [−0.113, +0.064]), TPOT-Clustering 0.324 thành 0.307 (−0.017 [−0.092, +0.052]).
+  Lấy cách tốt hơn trong hai theo nhãn thật ở từng bộ, UF vẫn hơn +0.317 và +0.410. Thang đo gốc của bộ sinh thì chưa thử.
 - 120/200 bộ có thể có cột nhiễu, tình huống ta thiết kế để xử lý. Ở nhóm không có (`repl`) lợi thế so với GMM và Ward biến mất.
 - Bản nguyên gốc không cho K đang chạy; số trên bảng phát triển là 0.363 và 0.437.
 - Mô hình 37 đặc trưng là bản tôi dựng lại, không phải tệp của tác giả. Mô hình nhẹ là của tác giả, đã sửa thứ tự cột.
