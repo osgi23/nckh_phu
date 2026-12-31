@@ -81,6 +81,22 @@ class KernelPFCMTests(unittest.TestCase):
         voronoi = np.argmin(squared_distance(X, res.centers), axis=1)
         self.assertTrue(np.array_equal(res.labels(), voronoi))
 
+    def test_duplicate_group_stays_connected(self):
+        # 10 copies of one point inside a blob must not become an island
+        from scipy.sparse.csgraph import connected_components
+        rng = np.random.default_rng(3)
+        X = np.r_[rng.normal(0, 1, (200, 2)), np.repeat([[0.1, -0.2]], 10, axis=0)]
+        A = self_tuning_affinity(X, 7, "knn")
+        self.assertEqual(connected_components(A > 0)[0], 1)
+
+    def test_knn_scale_unchanged_without_duplicates(self):
+        X, _ = blobs()
+        from scipy.spatial.distance import cdist
+        expected = np.partition(cdist(X, X), 7, axis=1)[:, 7]
+        self.assertTrue(np.allclose(knn_bandwidth(X), np.median(expected)))
+        from common.kernel_pfcm import knn_distances
+        self.assertTrue(np.allclose(knn_distances(X)[0], expected))
+
 
 if __name__ == "__main__":
     unittest.main()

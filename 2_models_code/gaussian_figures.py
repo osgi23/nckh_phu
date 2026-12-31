@@ -13,7 +13,7 @@ from common.visual_results import (
 from common.reporting import write_csv
 
 SHADES = {"K-means":"#173f8a", "FCM":"#3b82f6", "PFCM":"#93b8f4",
-          "DP-FCM":"#0e7490", "DP-PFCM":"#38bdf8", "DP-GA-PFCM":"#9333ea",
+          "DP-FCM":"#0e7490", "DP-PFCM":"#38bdf8", "DP-GA-PFCM":"#9333ea", "SP-DP-GA-PFCM":"#6d28d9", "UF-GA-PFCM":"#c026d3",
           "DP-PSO-PFCM":"#c2410c", "DP-SCA-PFCM":"#f97316", "DP-FBI-PFCM":"#9a3412"}
 
 def robustness(output, summary, study, methods):

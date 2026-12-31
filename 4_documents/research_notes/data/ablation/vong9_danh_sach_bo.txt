@@ -1,0 +1,33 @@
+giữ keel/australian: n=690 d=7 k=2 trùng dòng=1 lớp=[383, 307]
+giữ keel/bands: n=365 d=16 k=2 trùng dòng=0 lớp=[135, 230]
+loại keel/breast: chỉ 0 cột số đạt chuẩn
+giữ keel/bupa: n=345 d=6 k=2 trùng dòng=4 lớp=[145, 200]
+loại keel/contraceptive: chỉ 2 cột số đạt chuẩn
+giữ keel/german: n=1000 d=3 k=2 trùng dòng=0 lớp=[700, 300]
+loại keel/hayes-roth: chỉ 0 cột số đạt chuẩn
+loại keel/housevotes: chỉ 0 cột số đạt chuẩn
+giữ keel/magic: n=2000 d=10 k=2 trùng dòng=0 lớp=[1256, 744]
+loại keel/mammographic: chỉ 1 cột số đạt chuẩn
+loại keel/marketing: chỉ 1 cột số đạt chuẩn
+giữ keel/movement_libras: n=360 d=90 k=15 trùng dòng=30 lớp=[24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24]
+loại keel/mushroom: chỉ 0 cột số đạt chuẩn
+giữ keel/optdigits: n=2000 d=51 k=10 trùng dòng=0 lớp=[193, 200, 180, 212, 177, 222, 201, 215, 213, 187]
+giữ keel/penbased: n=2000 d=16 k=10 trùng dòng=0 lớp=[213, 224, 208, 192, 226, 179, 178, 182, 195, 203]
+giữ keel/phoneme: n=2000 d=5 k=2 trùng dòng=10 lớp=[1386, 614]
+giữ keel/saheart: n=462 d=8 k=2 trùng dòng=0 lớp=[302, 160]
+giữ keel/satimage: n=2000 d=36 k=6 trùng dòng=0 lớp=[474, 229, 423, 207, 211, 456]
+giữ keel/spambase: n=2000 d=57 k=2 trùng dòng=106 lớp=[1202, 798]
+loại keel/splice: chỉ 0 cột số đạt chuẩn
+giữ keel/texture: n=2000 d=40 k=11 trùng dòng=8 lớp=[177, 187, 183, 177, 192, 190, 187, 168, 189, 173, 177]
+loại keel/titanic: chỉ 0 cột số đạt chuẩn
+giữ keel/vowel: n=990 d=10 k=11 trùng dòng=0 lớp=[90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90]
+giữ r/crabs: n=200 d=5 k=4 trùng dòng=0 lớp=[50, 50, 50, 50]
+giữ r/skulls: n=150 d=4 k=5 trùng dòng=0 lớp=[30, 30, 30, 30, 30]
+loại r/Davis: chỉ 2 cột số đạt chuẩn
+giữ r/mpg: n=234 d=3 k=7 trùng dòng=75 lớp=[5, 47, 41, 11, 33, 35, 62]
+giữ r/Hitters: n=154 d=3 k=7 trùng dòng=0 lớp=[24, 24, 24, 24, 21, 24, 13]
+giữ r/car90: n=105 d=18 k=6 trùng dòng=0 lớp=[19, 7, 26, 22, 21, 10]
+giữ o/penguins: n=342 d=4 k=3 trùng dòng=0 lớp=[151, 68, 123]
+giữ o/water-treatment: n=368 d=30 k=12 trùng dòng=0 lớp=[161, 8, 7, 7, 7, 15, 21, 9, 11, 49, 34, 39]
+loại o/arrhythmia: n=443, k=10, d=169
+21 bộ

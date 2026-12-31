@@ -1,3 +1,5 @@
+> **Đã có bản 2:** [de_cuong_bai_bao_v2.md](de_cuong_bai_bao_v2.md), viết sau vòng 12. Bản này giữ lại để tra cứu.
+
 # Đề cương bài báo — khớp với bằng chứng đã có
 
 Ngày: 2026-11-05. Đây là hướng (3) mà bạn chọn: đổi luận điểm công bố cho khớp với những
