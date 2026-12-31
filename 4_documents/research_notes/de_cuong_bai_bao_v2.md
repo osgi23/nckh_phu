@@ -1,4 +1,4 @@
-# Dàn ý bài báo (bản 2, cập nhật sau vòng 13)
+# Dàn ý bài báo (bản 2, cập nhật sau vòng 14)
 
 Thay cho `de_cuong_bai_bao.md` (bản 1, viết trước vòng 1–12). Mỗi số dưới đây đều có tệp nguồn trong
 repo. Chỗ nào là phân tích thêm sau khi thấy kết quả thì ghi rõ **(hậu nghiệm)**.
@@ -91,6 +91,10 @@ phát. **Không được nói:** "chúng tôi đề xuất ý tưởng fitness h
 | E5b | **GA hơn RS khi nhiều nhiễu, không gợi ý**; có gợi ý thì không đạt | +0.077 [+0.055, +0.102], p Holm 6e-8; +0.010 [−0.001, +0.023], p Holm 0.84 | **khai báo trước** | `vong13_ket_qua.md`, P1, P2 |
 | E5c | Lợi thế của GA tăng theo số cột nhiễu; kết quả vòng 11 lặp lại được | +0.062 (30 cột trừ 0 cột); +0.065; p Holm < 1e-6 | **khai báo trước** | như trên, P4, P5 |
 | E7 | Bước PFCM tương đương FCM và gán cứng (±0.02) | −0.000 [−0.014, +0.012]; +0.006 [−0.009, +0.021]; 300 bộ | **khai báo trước** | như trên, T2 |
+| E8 | Hơn PoAC và TPOT-Clustering **khi K cho trước** | +0.424 [+0.371, +0.475]; +0.458 [+0.400, +0.516]; 200 bộ | **khai báo trước** | `vong14_ket_qua.md`, H1, H2 |
+| E8b | Lợi thế có phần từ fitness: thay fitness của ta bằng của PoAC trong cùng GA | +0.347 [+0.297, +0.398] | **khai báo trước** | như trên, H3 |
+| E8c | **Cả hai đối thủ đó kém k-means** (0.391 và 0.356 so với 0.508), dù tối ưu đúng thước đo của họ | −0.117 và −0.152 | hậu nghiệm | như trên, mục 3 |
+| E8d | Mốc mạnh nhất là GMM đường chéo: UF hơn trên toàn bộ, **không khác rõ trên `repliclust`** | vòng 14 +0.170 [+0.128, +0.214], riêng `repl` +0.011 [−0.037, +0.050]; vòng 12 +0.211 [+0.162, +0.263] | hậu nghiệm | như trên; `vong12_gmm_diag.md` |
 | E6 | Phần lớn mức tăng có ngay ở 60 cá thể đầu | 0.704, sau khi tìm 0.745, oracle 0.827 | hậu nghiệm | vòng 12, mục 3 |
 
 E3b và E4b phải được ghi là hậu nghiệm trong bài. E4b trả lời phản biện chắc chắn sẽ gặp: *160 bộ
@@ -139,11 +143,12 @@ dùng chung fitness, và báo cáo riêng đóng góp của fitness với đóng
 
 ## 6. Thí nghiệm còn thiếu
 
-Xếp theo mức nguy hiểm nếu thiếu. **T2 và T3 đã xong ở vòng 13**; T1 nên có trước khi gửi.
+Xếp theo mức nguy hiểm nếu thiếu. **T2, T3 xong ở vòng 13, T1 ở vòng 14.** Trước khi gửi nên có T1b và T3b.
 
 | | Câu hỏi của người phản biện | Thí nghiệm |
 |---|---|---|
-| **T1** | *Khác gì TPOT-Clustering, PoAC? Có hơn không?* | Chạy mã công khai của họ trên tập kiểm tra **mới**, cùng K, khai báo trước |
+| ~~T1~~ | *Khác gì TPOT-Clustering, PoAC? Có hơn không?* | **Xong:** hơn cả hai khi K cho trước, nhưng cả hai kém k-means (E8–E8d) |
+| **T1b** | *Mốc mạnh nhất là GMM đường chéo; có khai báo trước không?* | Đặt nó làm kiểm định chính trong lần chạy mới kế tiếp (gộp với T3b) |
 | ~~T2~~ | *Có cần PFCM không?* | **Xong:** tương đương FCM và gán cứng (E7) |
 | ~~T3~~ | *Khi nào GA có ích?* | **Xong:** nhiều cột nhiễu, không có gợi ý (E5b, E5c) |
 | T3b | *Điều kiện đó có đúng ngoài cụm gần Gauss của một bộ sinh?* | Lặp lại lưới T3 trên cụm hình học và một bộ sinh khác, có mức khó hơn để tránh trần điểm |
@@ -158,6 +163,8 @@ Xếp theo mức nguy hiểm nếu thiếu. **T2 và T3 đã xong ở vòng 13**
 - **Trần điểm:** khi có gợi ý, RS đã đạt 0.935, nên "không đạt" không có nghĩa là GA vô ích.
 - **Dữ liệu thực:** 27 bộ, UF-GA-PFCM 0.255, k-means 0.268, GMM full 0.289. Không có bằng chứng lợi ích.
 - **Bộ sạch của bài báo:** 0.666, ngang SP (0.662); Iris chỉ 0.45, trong khi LFW 0.82.
+- **PoAC và TPOT-Clustering được thiết kế cho K không biết trước.** Ta chỉ so được khi K cho trước; phải ghi điều kiện này mỗi lần nhắc.
+- **Trên cụm không có cột nhiễu (`repliclust`), UF không khác rõ GMM và Ward.** Lợi ích tập trung ở cột nhiễu và cụm hình học.
 - **LFW bị bất lợi về loại dữ liệu:** 110/160 bộ là cụm hình học. Không viết "LFW kém".
 - **Dữ liệu huấn luyện mô phỏng** có cung, vòng và cột nhiễu, cùng loại tình huống với tập kiểm tra.
 - **Cần dữ liệu có nhãn để học fitness** (mô phỏng). Phải nói "không dùng nhãn của bộ đang phân cụm", không
@@ -167,7 +174,7 @@ Xếp theo mức nguy hiểm nếu thiếu. **T2 và T3 đã xong ở vòng 13**
 
 ## 8. Tóm tắt nháp
 
-Chỉ dùng số đã có; sửa sau khi xong T1.
+Chỉ dùng số đã có (đến vòng 14).
 
 > Genetic algorithms are widely combined with possibilistic fuzzy c-means (PFCM), usually by changing the
 > optimiser while keeping a classical fitness. We ask what limits such methods. In a reproduction of
@@ -176,8 +183,11 @@ Chỉ dùng số đã có; sửa sau khi xong T1.
 > feature weights, and the fitness is a tree ensemble trained on simulated tables to predict relative
 > clustering quality without labels of the data being clustered. On 160 simulated data sets from generators
 > not used in training, with hypotheses fixed in advance, UF-GA-PFCM reached a mean adjusted Rand index of
-> 0.745, against 0.552 for its spectral predecessor, 0.533 for sparse k-means and 0.451 for a Gaussian
-> mixture with tied covariance. Whether the genetic search itself helped depended on the conditions. On 60 further
+> 0.745, against 0.552 for its spectral predecessor, 0.533 for sparse k-means and 0.534 for a Gaussian
+> mixture with diagonal covariance (a baseline added afterwards). On 200 further data sets with the number of clusters
+> given, it reached 0.814, against 0.391 and 0.356 for two published genetic-programming systems (PoAC and
+> TPOT-Clustering); both also fell below k-means (0.508), and the diagonal Gaussian mixture (0.644) was the strongest
+> baseline. On compact clusters without irrelevant features the difference from that mixture was not clear. Whether the genetic search itself helped depended on the conditions. On 60 further
 > base data sets with 15 to 30 irrelevant features, it beat random search with the same fitness and budget by 0.077
 > (95% CI 0.055 to 0.102); without irrelevant features there was no difference, and with 16 informed starting
 > solutions the gain was 0.010 and not significant. The PFCM step was equivalent to fuzzy

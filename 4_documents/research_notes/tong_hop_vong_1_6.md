@@ -159,4 +159,5 @@ Con số nên trích dẫn cho miền không lồi là **+0.34 (vòng 5)**. Các
 - Vòng 11, vai trò riêng của GA, 160 bộ mới có đặc trưng nhiễu: GA hơn tìm ngẫu nhiên và leo đồi, chưa hơn sparse k-means và GMM, kém trên bộ của bài báo: [vong11_ket_qua.md](vong11_ket_qua.md).
 - Vòng 12, một GA hợp nhất LFW (main), nhúng phổ (phuongtt) và trọng số đặc trưng, 160 bộ mới: hơn LFW, SP, sparse k-means, GMM; GA không hơn tìm ngẫu nhiên: [vong12_ket_qua.md](vong12_ket_qua.md).
 - Vòng 13: GA hơn tìm ngẫu nhiên khi nhiều cột nhiễu và không có gợi ý; bước PFCM tương đương FCM và gán cứng: [vong13_ket_qua.md](vong13_ket_qua.md).
+- Vòng 14: hơn PoAC và TPOT-Clustering khi K cho trước, nhưng hai mốc này kém k-means; mốc mạnh nhất là GMM đường chéo: [vong14_ket_qua.md](vong14_ket_qua.md).
 - Dàn ý bài báo, kèm các thí nghiệm còn thiếu: [de_cuong_bai_bao_v2.md](de_cuong_bai_bao_v2.md).
