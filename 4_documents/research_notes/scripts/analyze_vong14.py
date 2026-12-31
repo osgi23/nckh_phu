@@ -1,4 +1,4 @@
-"""Declared analysis of round 14. Usage: analyze_vong14.py OURS.jsonl THEIRS.jsonl POAC_VARIANT TPOT_VARIANT"""
+"""Declared analysis of round 14. Usage: analyze_vong14.py OURS.jsonl THEIRS.jsonl[,MORE.jsonl] POAC_VARIANT TPOT_VARIANT"""
 import json
 import sys
 
@@ -26,7 +26,10 @@ def row(n, x, q=None):
 
 
 H = "| | Δ ARI, CI 95% | p | thắng/hoà/thua |"
-A, B = ({r["dataset"]: r for r in map(json.loads, open(p))} for p in sys.argv[1:3]); P, T = sys.argv[3:5]
+A = {r["dataset"]: r for r in map(json.loads, open(sys.argv[1]))}; P, T = sys.argv[3:5]; B = {}
+for f in sys.argv[2].split(","):                          # several files of theirs, one per seed count
+    for r in map(json.loads, open(f)):
+        q = B.setdefault(r["dataset"], {"ari": {}, "fail": {}}); q["ari"].update(r["ari"]); q["fail"].update(r["fail"])
 print(f"bộ: {len(A)} và {len(B)}; lỗi phía ta: {[r for r in A.values() if 'error' in r]}; lượt lỗi phía họ: "
       f"{ {v: sum(r['fail'][v] for r in B.values()) for v in next(iter(B.values()))['fail']} }\n")
 D = sorted(d for d in A if "ari" in A[d] and d in B); G = np.array([d.split("/")[0] for d in D]); N = [n for n in ("geo", "geon", "gen", "rcl", "repl", "sim") if (G == n).any()]
@@ -42,7 +45,7 @@ if "repl" in N:
     lo, hi = boot((u-v[P])[G == "repl"], .1); print(f"\nrepliclust, CI 90%: [{lo:+.4f}, {hi:+.4f}], tương đương ±0.02: {'CÓ' if lo > -.02 and hi < .02 else 'chưa'}")
 print("\n**Phụ**\n\n"+H+"\n|---|---|---:|---|")
 for n, x in {"PFIT − PoAC (cùng fitness, khác không gian)": v["PFIT"]-v[P], "UF − RS": u-v["UF-RS"], "UF − UF không gợi ý": u-v["UF-"], "UF không gợi ý − PoAC": v["UF-"]-v[P], "PoAC − TPOT-Clustering": v[P]-v[T],
-             "60 cá thể đầu − PoAC": v["START"]-v[P], **{f"UF − {c}": u-v[c] for c in v if "free" in c}}.items():
+             "60 cá thể đầu − PoAC": v["START"]-v[P], **{f"UF − {c}": u-v[c] for c in B[D[0]]["ari"] if c not in (P, T)}}.items():
     print(row(n, x))
 for n in N:
     print(row(f"H1, {n}", (u-v[P])[G == n])); print(row(f"H2, {n}", (u-v[T])[G == n])); print(row(f"H3, {n}", (u-v["PFIT"])[G == n]))
