@@ -51,12 +51,12 @@ tiên cho luận điểm mới** (mục 4, E1).
 ### 2.2. "Fitness học được" không phải ý tưởng mới
 
 Tìm tài liệu ngày 2026-12-30. arXiv bị chặn trong phiên làm việc nên **tôi mới đọc tóm tắt và đoạn trích,
-chưa đọc toàn văn**. Phải đọc toàn văn trước khi viết phần Related work.
+chưa đọc toàn văn**. Riêng PoAC và TPOT-Clustering đã đọc mã nguồn công khai (2026-12-31). Phải đọc toàn văn trước khi viết phần Related work.
 
 | Công trình | Đã làm gì | Ta khác ở đâu |
 |---|---|---|
-| PoAC (Camilo da Silva và cs., *Machine Learning* 115:254, 2026) | rừng ngẫu nhiên đoán chất lượng phân cụm từ siêu đặc trưng và CVI, rồi tối ưu pipeline | xem dòng dưới |
-| TPOT-Clustering | **lập trình di truyền** trên pipeline phân cụm, dùng mô hình thay thế đó làm hàm mất mát | **gần nhất với ta** |
+| PoAC (Camilo da Silva và cs., *Machine Learning* 115:254, 2026) | mô hình đoán ARI từ siêu đặc trưng của bộ dữ liệu cộng silhouette và Davies–Bouldin, dùng làm fitness cho **lập trình di truyền** của TPOT-Clustering | **gần nhất với ta.** Khác: họ đoán ARI tuyệt đối từ 2 chỉ số, học trên nhãn bị làm nhiễu ngẫu nhiên; ta đoán ARI tương đối, học trên lời giải do chính phép tìm tạo ra |
+| TPOT-Clustering (IJCNN 2025) | lập trình di truyền trên pipeline scikit-learn, fitness là silhouette, Davies–Bouldin hoặc Calinski–Harabasz | fitness cổ điển, không học |
 | Garg & Kalai, NeurIPS 2018 | học ánh xạ từ chỉ số nội tại sang ARI qua nhiều bộ | chọn số cụm và thuật toán, không tiến hoá |
 | ML2DAC (SIGMOD 2023) | học từ các lần phân cụm trước để chọn CVI và cấu hình | không học fitness cho GA |
 | ClustRecNet (arXiv 2509.25289) | học trên 34.000 bộ mô phỏng, nhãn là ARI, để gợi ý thuật toán | không tìm trong không gian liên tục |
